@@ -24,11 +24,11 @@ const Navbar: React.FC = () => {
   const { scrollY } = useScroll();
   const { transitionTo } = usePageTransition();
 
-  // Mouse hover event detection na parte superior da janela
+  // Mouse hover event detection na parte superior da janela (apenas fora do Hero)
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
-      // Se o mouse estiver nos primeiros 80px do topo da tela, mostra a navbar
-      if (e.clientY <= 80) {
+      const heroThreshold = window.innerHeight * 0.8;
+      if (e.clientY <= 80 && window.scrollY >= heroThreshold) {
         setIsHovered(true);
       } else {
         setIsHovered(false);
@@ -43,30 +43,15 @@ const Navbar: React.FC = () => {
   // useMotionValueEvent reage a mudanças no valor do scroll em tempo real
   useMotionValueEvent(scrollY, "change", (latest) => {
     const previous = scrollY.getPrevious() ?? 0;
-    
-    // 1. Detecta se rolou além do topo (Gatilho para efeito Glass/Blur)
-    if (latest > 50) {
-      setIsScrolled(true);
-    } else {
-      setIsScrolled(false);
-    }
 
-    // 2. Detecta a Direção do Scroll (Lógica de Esconder/Mostrar)
-    // Se o menu estiver aberto, não mexemos na visibilidade.
+    const nextScrolled = latest > 50;
+    setIsScrolled((prev) => (prev !== nextScrolled ? nextScrolled : prev));
+
     if (isMenuOpen) return;
 
     const heroThreshold = typeof window !== 'undefined' ? window.innerHeight * 0.8 : 500;
-
-    if (latest < heroThreshold) {
-      // Oculta na seção home
-      setIsHidden(true);
-    } else if (latest > previous) {
-      // Rolando para BAIXO -> ESCONDER
-      setIsHidden(true);
-    } else {
-      // Rolando para CIMA (e fora da home) -> MOSTRAR
-      setIsHidden(false);
-    }
+    const nextHidden = latest < heroThreshold || latest > previous;
+    setIsHidden((prev) => (prev !== nextHidden ? nextHidden : prev));
   });
 
   const handleNavClick = (href: string) => {

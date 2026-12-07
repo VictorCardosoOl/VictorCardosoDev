@@ -10,6 +10,7 @@ const MotionH1 = motion.h1 as any;
 
 interface ProjectDetailContentProps {
   project: typeof PROJECTS[0];
+  onNext?: () => void;
 }
 
 // Variantes de animação para o slide da galeria
@@ -42,7 +43,7 @@ const swipePower = (offset: number, velocity: number) => {
   return Math.abs(offset) * velocity;
 };
 
-export const ProjectDetailContent: React.FC<ProjectDetailContentProps> = ({ project }) => {
+export const ProjectDetailContent: React.FC<ProjectDetailContentProps> = ({ project, onNext }) => {
   // page: índice absoluto (cresce indefinidamente)
   // direction: 1 para direita, -1 para esquerda
   const [[page, direction], setPage] = useState([0, 0]);
@@ -249,7 +250,11 @@ export const ProjectDetailContent: React.FC<ProjectDetailContentProps> = ({ proj
         </div>
 
         <div className="mt-32 pt-12 border-t border-[#000000]/10 flex justify-end">
-            <button className="flex items-center gap-3 text-sm font-bold uppercase tracking-widest text-[#000000] hover:text-[#999999] transition-colors group">
+            <button
+              type="button"
+              onClick={onNext}
+              className="flex items-center gap-3 text-sm font-bold uppercase tracking-widest text-[#000000] hover:text-[#999999] transition-colors group"
+            >
                 Próximo Projeto <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
             </button>
         </div>

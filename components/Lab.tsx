@@ -1,7 +1,9 @@
 import React from 'react';
-import { Play, Terminal } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { Reveal } from './ui/Reveal';
-import { motion } from 'motion/react';
+import { ScrollTextReveal } from './ui/TextReveal';
+import { ArchiveLine } from './ui/ArchiveLine';
+import Tilt from './ui/Tilt';
 
 interface Experiment {
   id: number;
@@ -9,129 +11,142 @@ interface Experiment {
   category: string;
   image: string;
   link: string;
-  colSpan?: string; 
+  colSpan?: string;
 }
 
 const EXPERIMENTS: Experiment[] = [
-    {
-        id: 1,
-        title: "Liquid Metal",
-        category: "WebGL Shader",
-        image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=800&h=600",
-        link: "https://codepen.io",
-        colSpan: "md:col-span-1"
-    },
-    {
-        id: 2,
-        title: "Kinetics Type",
-        category: "Interactive",
-        image: "https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&q=80&w=800&h=800",
-        link: "https://codepen.io",
-        colSpan: "md:col-span-2"
-    },
-    {
-        id: 3,
-        title: "Raymarching",
-        category: "Creative Coding",
-        image: "https://images.unsplash.com/photo-1614850523060-8da1d56ae167?auto=format&fit=crop&q=80&w=800&h=800",
-        link: "https://codepen.io",
-        colSpan: "md:col-span-2"
-    },
-    {
-        id: 4,
-        title: "Generative Grid",
-        category: "Algorithms",
-        image: "https://images.unsplash.com/photo-1604871000636-074fa5117945?auto=format&fit=crop&q=80&w=800&h=600",
-        link: "https://codepen.io",
-        colSpan: "md:col-span-1" 
-    },
-    {
-        id: 5,
-        title: "Noise Fields",
-        category: "Data Viz",
-        image: "https://images.unsplash.com/photo-1506765515384-028b60a970df?auto=format&fit=crop&q=80&w=800&h=600",
-        link: "https://codepen.io",
-        colSpan: "md:col-span-3"
-    }
+  {
+    id: 1,
+    title: 'Liquid Metal',
+    category: 'WebGL Shader',
+    image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=800&h=600',
+    link: 'https://codepen.io',
+    colSpan: 'md:col-span-1',
+  },
+  {
+    id: 2,
+    title: 'Kinetic Typography',
+    category: 'Interactive Motion',
+    image: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&q=80&w=800&h=800',
+    link: 'https://codepen.io',
+    colSpan: 'md:col-span-2',
+  },
+  {
+    id: 3,
+    title: 'Raymarching Studies',
+    category: 'Creative Coding',
+    image: 'https://images.unsplash.com/photo-1614850523060-8da1d56ae167?auto=format&fit=crop&q=80&w=800&h=800',
+    link: 'https://codepen.io',
+    colSpan: 'md:col-span-2',
+  },
+  {
+    id: 4,
+    title: 'Generative Grid',
+    category: 'Algoritmos Visuais',
+    image: 'https://images.unsplash.com/photo-1604871000636-074fa5117945?auto=format&fit=crop&q=80&w=800&h=600',
+    link: 'https://codepen.io',
+    colSpan: 'md:col-span-1',
+  },
 ];
 
 const Lab: React.FC = () => {
   return (
-    <section id="lab" className="pt-4 pb-0 md:pt-8 md:pb-0 relative z-20 overflow-hidden bg-white">
-      <Reveal width="100%" variant="translate">
-        <div className="w-full max-w-[1920px] mx-auto px-6 md:px-12 lg:px-16">
-          <div className="flex justify-between items-end border-b border-slate-200 pb-4 mb-8">
-            <Reveal>
-              <div className="flex flex-col"> 
-                <div className="flex items-center gap-2 mb-4">
-                  <Terminal size={14} className="text-slate-400" />
-                  <span className="text-xs font-bold uppercase tracking-widest text-slate-400">Arquivo.02 / R&D</span>
-                </div>
-                <h2 className="text-4xl md:text-5xl lg:text-6xl font-serif font-light tracking-tight text-slate-900">
-                  Laboratório
-                </h2>
-              </div>
-            </Reveal>
-            <Reveal delay={100}>
-              <div className="hidden md:block text-right">
-                <span className="text-xs font-bold uppercase tracking-widest text-slate-400 block mb-1">Status: Online</span>
-                <span className="text-xs font-mono text-slate-500">Compilado: {new Date().toLocaleDateString()}</span>
-              </div>
-            </Reveal>
-          </div>
+    <section
+      id="lab"
+      className="py-24 md:py-32 relative z-20 overflow-hidden bg-paper border-t border-black/10"
+    >
+      <div className="w-full max-w-[1920px] mx-auto px-6 md:px-12 lg:px-16">
+        <ArchiveLine index="05" label="Laboratório & Experimentos" className="mb-8" />
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {EXPERIMENTS.map((exp, index) => (
-              <div 
-                key={exp.id} 
-                className={`relative group h-[300px] md:h-[350px] overflow-hidden rounded-sm bg-slate-50 border border-slate-200 ${exp.colSpan || 'md:col-span-1'}`}
-              >
-                <Reveal delay={index * 50} width="100%" className="h-full">
-                  <a href={exp.link} target="_blank" rel="noopener noreferrer" className="block w-full h-full relative overflow-hidden">
-                    <div className="absolute inset-0 z-0">
-                      <motion.img 
-                        src={exp.image} 
-                        alt={exp.title} 
-                        loading="lazy"
-                        initial={{ scale: 1 }}
-                        whileHover={{ scale: 1.05 }}
-                        transition={{ duration: 0.7, ease: "easeOut" }}
-                        className="w-full h-full object-cover transition-transform will-change-transform"
-                      />
-                    </div>
-                    <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                    
-                    <div className="absolute inset-0 p-8 flex flex-col justify-between z-10 glass-fade">
-                      <div className="flex justify-between items-start">
-                        <span className="text-xs font-mono px-2 py-1 rounded-sm text-white bg-slate-900/60 backdrop-blur-md border border-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                          EXP_0{exp.id}
-                        </span>
-                        <div className="w-10 h-10 rounded-full bg-white text-slate-900 flex items-center justify-center opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 shadow-lg">
-                          <Play size={14} fill="currentColor" />
+        {/* Cabeçalho Editorial */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-16 md:mb-20">
+          <div className="lg:col-span-8">
+            <ScrollTextReveal
+              as="h2"
+              className="text-petrol-base tracking-[-0.03em] leading-[1.02]"
+              style={{ fontSize: 'clamp(2.25rem, 4.2vw, 4.5rem)' }}
+              segments={[
+                { text: 'Pesquisa visual.', className: 'font-clash font-semibold' },
+                {
+                  text: 'Protótipos interativos, shaders e estudos de movimento.',
+                  className: 'font-serif font-normal text-[1.06em]',
+                },
+              ]}
+            />
+          </div>
+          <div className="lg:col-span-4 lg:text-right">
+            <ScrollTextReveal
+              as="p"
+              className="text-sm text-black/75 font-sans leading-relaxed"
+            >
+              Ambiente dedicado a testar limites de renderização no navegador, física de interface e microinterações.
+            </ScrollTextReveal>
+          </div>
+        </div>
+
+        {/* Bento Grid de Experimentos com Overlays Escalonados + Tilt 3D (§6.3, §6.4, §6.5) */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+          {EXPERIMENTS.map((exp, index) => (
+            <div
+              key={exp.id}
+              className={`group flex flex-col gap-3 ${exp.colSpan || 'md:col-span-1'}`}
+            >
+              <Reveal delay={index * 70} width="100%">
+                <Tilt strength={8} glare className="w-full">
+                  <a
+                    href={exp.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block w-full h-[300px] md:h-[360px] relative overflow-hidden bg-[#F5F5F5] border border-black/10 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:shadow-[0_20px_40px_-12px_rgba(0,0,0,0.1)]"
+                  >
+                    {/* Zoom lento e controlado (scale 1.05 em 0.7s) */}
+                    <img
+                      src={exp.image}
+                      alt={exp.title}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+                    />
+
+                    {/* Camada escura escalonada (duration-500: bg-black/0 -> bg-black/35) */}
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/35 transition-colors duration-500 pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none" />
+
+                    <div className="absolute inset-0 p-6 md:p-8 flex flex-col justify-between z-10 text-white">
+                      <div className="flex justify-between items-center text-xs font-sans text-white/80 tabular-nums">
+                        {/* Tag superior com fade duration-300 e backdrop-blur-md */}
+                        <div className="flex items-center gap-2 px-2.5 py-1 rounded-[3px] bg-black/30 backdrop-blur-md transition-opacity duration-300 opacity-85 group-hover:opacity-100">
+                          <span className="font-mono">0{exp.id}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{exp.category}</span>
                         </div>
+
+                        {/* Botão circular que sobe de translate-y-4 opacity-0 -> translate-y-0 opacity-100 em duration-500 + micro-scale no ícone (group-hover:scale-110) */}
+                        <span className="w-9 h-9 rounded-full bg-white text-black flex items-center justify-center translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] shadow-md">
+                          <ArrowUpRight
+                            size={15}
+                            className="group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-transform duration-300"
+                          />
+                        </span>
                       </div>
 
-                      <div className="translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-white/80 mb-2 block opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100">
-                          {exp.category}
+                      {/* Textos inferiores com atraso escalonado (delay-100 na categoria, delay-150 no título) */}
+                      <div>
+                        <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-white/65 mb-1 transition-transform duration-500 delay-100 group-hover:-translate-y-1">
+                          Experimento 0{exp.id} · {exp.category}
                         </span>
-                        <h3 className="text-3xl font-serif font-light text-white opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-150">
+                        <h3 className="text-2xl md:text-3xl font-clash font-semibold tracking-tight text-white transition-transform duration-500 delay-150 group-hover:-translate-y-1">
                           {exp.title}
                         </h3>
                       </div>
                     </div>
                   </a>
-                </Reveal>
-              </div>
-            ))}
-          </div>
-          
-          <div className="mt-8 flex flex-col md:flex-row justify-between items-start md:items-center text-xs font-mono text-slate-400 uppercase tracking-widest gap-4">
-            <span>Total: {EXPERIMENTS.length} unidades</span>
-            <span>Code Sandbox / WebGL / Canvas</span>
-          </div>
+                </Tilt>
+              </Reveal>
+            </div>
+          ))}
         </div>
-      </Reveal>
+      </div>
     </section>
   );
 };

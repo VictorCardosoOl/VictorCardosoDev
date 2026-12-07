@@ -1,37 +1,44 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Plus, Minus, ArrowRight } from 'lucide-react';
+import { Plus, ArrowUpRight } from 'lucide-react';
+import { CONTACT_INFO } from '../constants';
+import { ScrollTextReveal } from './ui/TextReveal';
+import { ArchiveLine } from './ui/ArchiveLine';
+import { Magnetic } from './ui/Magnetic';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const FAQ_ITEMS = [
-  { 
-    id: 1, 
-    question: "Qual o valor do investimento?", 
-    answer: "Os valores variam de acordo com a complexidade e escopo do projeto. Cada solução é personalizada para atender às necessidades específicas do seu negócio. Entre em contato para um orçamento detalhado." 
+  {
+    id: 1,
+    question: 'Qual o valor do investimento?',
+    answer:
+      'Os valores variam de acordo com a complexidade e escopo do projeto. Cada solução é dimensionada sob medida para atender às necessidades específicas da sua operação. Entre em contato para um diagnóstico técnico e proposta detalhada.',
   },
-  { 
-    id: 2, 
-    question: "Como funciona o processo de criação?", 
-    answer: "Nosso processo é dividido em quatro etapas principais: Imersão (entendimento do seu negócio), Estratégia (planejamento e arquitetura), Engenharia (desenvolvimento técnico) e Sustentação (testes e lançamento)." 
+  {
+    id: 2,
+    question: 'Como funciona o processo de criação?',
+    answer:
+      'O processo é dividido em quatro etapas claras: Imersão (mapeamento de regras de negócio), Estratégia (arquitetura e prototipagem), Engenharia (desenvolvimento com código limpo) e Sustentação (testes, deploy e acompanhamento).',
   },
-  { 
-    id: 3, 
-    question: "Qual o prazo médio de entrega?", 
-    answer: "Projetos institucionais geralmente levam de 4 a 6 semanas. Plataformas mais complexas ou ecossistemas web podem levar de 8 a 12 semanas. O cronograma exato é definido durante a fase de planejamento." 
+  {
+    id: 3,
+    question: 'Qual o prazo médio de entrega?',
+    answer:
+      'Aplicações e interfaces focadas geralmente levam de 4 a 6 semanas. Plataformas SaaS completas ou integrações sistêmicas corporativas levam de 8 a 12 semanas, com entregas incrementais semanais.',
   },
-  { 
-    id: 4, 
-    question: "Vocês oferecem suporte pós-lançamento?", 
-    answer: "Sim, oferecemos pacotes de manutenção e suporte contínuo para garantir que sua aplicação permaneça segura, atualizada e performando da melhor maneira possível após o lançamento." 
+  {
+    id: 4,
+    question: 'Você oferece suporte pós-lançamento?',
+    answer:
+      'Sim. Ofereço acompanhamento contínuo, documentação técnica completa (KB), treinamento de equipes e evolução arquitetural para garantir estabilidade e segurança em produção.',
   },
 ];
 
-const FAQ = () => {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+const FAQ: React.FC = () => {
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
   const containerRef = useRef<HTMLDivElement>(null);
-  const leftRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
   const toggleItem = (index: number) => {
@@ -39,39 +46,26 @@ const FAQ = () => {
   };
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      // 1. Animar a Esquerda
-      if (leftRef.current) {
-        gsap.fromTo(leftRef.current, 
-          { y: 80, opacity: 0 },
-          { 
-            y: 0, 
-            opacity: 1, 
-            duration: 1.4, 
-            ease: "power4.out",
-            scrollTrigger: {
-              trigger: containerRef.current,
-              start: "top 80%",
-            }
-          }
-        );
-      }
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
 
-      // 2. Animar .faq-item (Direita) com stagger em cachoeira
+    const ctx = gsap.context(() => {
       if (listRef.current) {
         const items = listRef.current.querySelectorAll('.faq-item');
-        gsap.fromTo(items,
-          { y: 40, opacity: 0 },
+        gsap.fromTo(
+          items,
+          { y: 24, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 1,
-            stagger: 0.15,
-            ease: "power3.out",
+            duration: 0.75,
+            stagger: 0.08,
+            ease: 'power3.out',
             scrollTrigger: {
               trigger: listRef.current,
-              start: "top 85%",
-            }
+              start: 'top 85%',
+              once: true,
+            },
           }
         );
       }
@@ -81,88 +75,112 @@ const FAQ = () => {
   }, []);
 
   return (
-    <section id="faq" ref={containerRef} className="pt-0 pb-8 md:pt-0 md:pb-12 px-6 bg-[#FFFFFF] text-[#111] relative z-10">
-      <div className="max-w-[1920px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
-        
-        {/* COLUNA ESQUERDA (Metade Esquerda - Alinhado ao topo) */}
-        <div className="lg:col-span-5 relative h-full">
-          {/* Posicionado levemente no topo para emparelhar com a aba direita */}
-          <div className="flex flex-col items-center lg:items-start pt-12 lg:pt-0">
-            <div ref={leftRef} className="w-full max-w-lg">
-               
-               {/* Label Suporte */}
-               <div className="flex items-center gap-4 mb-6 justify-center lg:justify-start">
-                 <div className="w-8 h-[1px] bg-black/20" />
-                 <span className="text-[10px] font-bold uppercase tracking-widest text-[#333]">Suporte</span>
-               </div>
-               
-               {/* Título com cases exatos do print */}
-               <h2 className="font-serif font-light text-5xl md:text-6xl lg:text-7xl mb-8 leading-[1.05] tracking-tighter text-center lg:text-left">
-                 Dúvidas<br/>
-                 <span className="italic text-[#999]">Frequentes</span>
-               </h2>
-               
-               {/* Parágrafo com borda lateral na esquerda (como no print) */}
-               <div className="pl-4 md:pl-6 border-l border-black/10 mx-auto lg:mx-0 max-w-sm mb-12">
-                 <p className="text-sm md:text-[15px] text-[#555] leading-relaxed font-sans text-left">
-                   A transparência é fundamental para um processo criativo fluido. Aqui estão as respostas para as questões mais comuns.
-                 </p>
-               </div>
+    <section
+      id="faq"
+      ref={containerRef}
+      className="py-24 md:py-32 bg-paper text-petrol-base border-t border-black/10 relative z-10"
+    >
+      <div className="max-w-[1920px] mx-auto px-6 md:px-12 lg:px-16">
+        <ArchiveLine index="06" label="Dúvidas Frequentes" className="mb-8" />
 
-               {/* Botão de WhatsApp */}
-               <div className="flex justify-center lg:justify-start">
-                 <a 
-                   href="https://wa.me/5511999999999" 
-                   target="_blank" 
-                   rel="noopener noreferrer"
-                   className="inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.15em] text-[#111] pb-2 border-b border-black/20 hover:border-black transition-colors"
-                 >
-                   Falar no Whatsapp <ArrowRight size={14} />
-                 </a>
-               </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+          {/* Coluna Esquerda */}
+          <div className="lg:col-span-5">
+            <div className="max-w-lg">
+              <ScrollTextReveal
+                as="h2"
+                className="text-petrol-base tracking-[-0.03em] leading-[1.02] mb-6"
+                style={{ fontSize: 'clamp(2.25rem, 4vw, 4.25rem)' }}
+                segments={[
+                  { text: 'Perguntas comuns.', className: 'font-clash font-semibold' },
+                  {
+                    text: 'Clareza antes da primeira linha de código.',
+                    className: 'font-serif font-normal text-[1.06em]',
+                  },
+                ]}
+              />
+
+              <ScrollTextReveal
+                as="p"
+                className="text-sm md:text-[15px] text-black/80 leading-relaxed font-sans mb-8"
+              >
+                A transparência técnica é a base de qualquer projeto bem-sucedido. Caso sua dúvida seja específica ao seu cenário, fale diretamente comigo.
+              </ScrollTextReveal>
+
+              <Magnetic strength={0.25}>
+                <a
+                  href={CONTACT_INFO.whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-center gap-2 bg-petrol-accent hover:bg-[#d8d8d8] text-petrol-base font-sans font-semibold text-xs md:text-[13px] tracking-[-0.01em] px-5 py-3 rounded-[4px] transition-all duration-300 hover:-translate-y-0.5 active:scale-95 whitespace-nowrap"
+                >
+                  Conversar no WhatsApp{' '}
+                  <ArrowUpRight
+                    size={14}
+                    className="group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-transform duration-300"
+                  />
+                </a>
+              </Magnetic>
+            </div>
+          </div>
+
+          {/* Coluna Direita */}
+          <div ref={listRef} className="lg:col-span-7 flex flex-col">
+            <div className="border-t border-black/10">
+              {FAQ_ITEMS.map((item, idx) => {
+                const isOpen = openIndex === idx;
+                return (
+                  <div key={item.id} className="faq-item border-b border-black/10">
+                    <button
+                      onClick={() => toggleItem(idx)}
+                      aria-expanded={isOpen}
+                      className="w-full py-7 md:py-8 flex justify-between items-center gap-6 text-left group focus:outline-none"
+                    >
+                      <div className="flex items-baseline gap-6">
+                        <span className="font-mono text-xs text-black/40 tabular-nums shrink-0">
+                          0{item.id}
+                        </span>
+                        {/* Título aberto desloca translate-x-4 em duration-500 (§5.6) */}
+                        <h3
+                          className={`text-xl md:text-2xl font-clash font-semibold tracking-tight transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                            isOpen
+                              ? 'text-black translate-x-4'
+                              : 'text-black/75 group-hover:text-black'
+                          }`}
+                        >
+                          {item.question}
+                        </h3>
+                      </div>
+
+                      {/* Círculo do + rotacionado com inversão de cor (§5.6) */}
+                      <div
+                        className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 ${
+                          isOpen
+                            ? 'bg-black text-white rotate-45'
+                            : 'bg-black/[0.04] text-black/60 group-hover:bg-black group-hover:text-white'
+                        }`}
+                      >
+                        <Plus size={15} />
+                      </div>
+                    </button>
+
+                    <div
+                      className="overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                      style={{
+                        maxHeight: isOpen ? '320px' : '0px',
+                        opacity: isOpen ? 1 : 0,
+                      }}
+                    >
+                      <p className="text-sm md:text-[15px] text-black/70 max-w-[62ch] leading-relaxed pb-8 pl-14 font-sans">
+                        {item.answer}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
-
-        {/* COLUNA DIREITA (Lista - Metade Direita) */}
-        <div ref={listRef} className="lg:col-span-6 lg:col-start-7 flex flex-col mt-12 lg:mt-0 pt-0">
-          <div className="border-t border-[#000000]/10">
-            {FAQ_ITEMS.map((item, idx) => {
-              const isOpen = openIndex === idx;
-              return (
-                <div key={item.id} className="faq-item border-b border-[#000000]/10">
-                  <button 
-                    onClick={() => toggleItem(idx)}
-                    className="w-full py-8 md:py-10 flex justify-between items-center text-left group focus:outline-none"
-                  >
-                    <h3 className={`text-2xl md:text-3xl font-serif font-light transition-transform duration-500 ease-out ${isOpen ? 'translate-x-4 text-[#111]' : 'text-[#333] group-hover:text-[#111]'}`}>
-                      {item.question}
-                    </h3>
-                    
-                    {/* Botão circular exigido pelas regras de consistência da UI */}
-                    <div className={`w-10 h-10 rounded-full border border-[#000000]/10 flex items-center justify-center shrink-0 ml-4 transition-all duration-500 ease-out ${isOpen ? 'bg-[#111] text-white rotate-45' : 'bg-transparent text-[#111] group-hover:border-[#111]'}`}>
-                      <Plus size={20} />
-                    </div>
-                  </button>
-                  
-                  {/* Área de Resposta */}
-                  <div 
-                    className="overflow-hidden transition-all duration-500 ease-in-out"
-                    style={{ 
-                      maxHeight: isOpen ? '500px' : '0px',
-                      opacity: isOpen ? 1 : 0,
-                    }}
-                  >
-                    <p className="text-base text-[#333] max-w-2xl leading-relaxed pb-8 md:pb-10 pl-4 md:pl-0 font-sans">
-                      {item.answer}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
       </div>
     </section>
   );

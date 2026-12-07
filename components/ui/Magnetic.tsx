@@ -1,47 +1,58 @@
-
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import { motion, useSpring, useMotionValue } from 'motion/react';
 
 interface MagneticProps {
   children: React.ReactElement;
-  strength?: number; // How far the element moves (default 0.3)
+  strength?: number; // Intensidade da atração (0.2 a 0.4, padrão 0.3)
+  className?: string;
 }
 
-export const Magnetic: React.FC<MagneticProps> = ({ children, strength = 0.3 }) => {
+/**
+ * Componente: Magnetic
+ * --------------------
+ * Atração magnética ao cursor baseada em useMotionValue + useSpring
+ * ({ damping: 15, stiffness: 150, mass: 0.1 }) com ZERO re-renders do React.
+ */
+export const Magnetic: React.FC<MagneticProps> = ({
+  children,
+  strength = 0.3,
+  className = 'inline-block',
+}) => {
   const ref = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
 
-  const handleMouse = (e: React.MouseEvent<HTMLDivElement>) => {
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+
+  const springConfig = { damping: 15, stiffness: 150, mass: 0.1 };
+  const motionX = useSpring(rawX, springConfig);
+  const motionY = useSpring(rawY, springConfig);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!ref.current) return;
     const { clientX, clientY } = e;
-    const { height, width, left, top } = ref.current?.getBoundingClientRect() || { height: 0, width: 0, left: 0, top: 0 };
-    
+    const { height, width, left, top } = ref.current.getBoundingClientRect();
+
     const middleX = clientX - (left + width / 2);
     const middleY = clientY - (top + height / 2);
 
-    setPosition({ x: middleX * strength, y: middleY * strength });
+    rawX.set(middleX * strength);
+    rawY.set(middleY * strength);
   };
 
-  const reset = () => {
-    setPosition({ x: 0, y: 0 });
+  const handleMouseLeave = () => {
+    rawX.set(0);
+    rawY.set(0);
   };
-
-  const { x, y } = position;
-  
-  // Smooth spring physics
-  const springConfig = { damping: 15, stiffness: 150, mass: 0.1 };
-  const motionX = useSpring(x, springConfig);
-  const motionY = useSpring(y, springConfig);
 
   return (
     <motion.div
       ref={ref}
+      className={className}
       style={{ x: motionX, y: motionY }}
-      onMouseMove={handleMouse}
-      onMouseLeave={reset}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
     >
-      {React.cloneElement(children as React.ReactElement<any>, {
-        style: { ...(children as React.ReactElement<any>).props.style } // Preserve existing styles if any
-      })}
+      {children}
     </motion.div>
   );
 };

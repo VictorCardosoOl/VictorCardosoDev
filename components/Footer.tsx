@@ -2,6 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import { CONTACT_INFO } from '../constants';
 import { usePageTransition } from './ui/PageTransition';
 import { FlipLink } from './ui/FlipLink';
+import { Magnetic } from './ui/Magnetic';
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
 
@@ -15,16 +16,19 @@ const Footer: React.FC = () => {
   const victorRef  = useRef<HTMLHeadingElement>(null);
   const topGridRef = useRef<HTMLDivElement>(null);
 
-  // ── Parallax inverso no texto "Victor" ─────────────────────────
-  // O texto move-se para CIMA mais devagar que o scroll, criando profundidade.
+  // ── Parallax inverso no texto "Victor" (28vw, yPercent: 8 -> -10, scrub: 1.5) ──
   useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
     const mm = gsap.matchMedia();
 
     mm.add('(min-width: 768px)', () => {
       const ctx = gsap.context(() => {
         if (!victorRef.current || !footerRef.current) return;
 
-        gsap.fromTo(victorRef.current,
+        gsap.fromTo(
+          victorRef.current,
           { yPercent: 8 },
           {
             yPercent: -10,
@@ -47,8 +51,15 @@ const Footer: React.FC = () => {
 
   // ── Entrada do grid superior ────────────────────────────────────
   useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      if (topGridRef.current) topGridRef.current.style.opacity = '1';
+      return;
+    }
+
     const ctx = gsap.context(() => {
-      gsap.fromTo(topGridRef.current,
+      gsap.fromTo(
+        topGridRef.current,
         { opacity: 0, y: 30 },
         {
           opacity: 1,
@@ -68,18 +79,18 @@ const Footer: React.FC = () => {
   }, []);
 
   const navLinks = [
-    { label: 'home',     href: '#home'     },
-    { label: 'projects', href: '#projects' },
-    { label: 'about',    href: '#about'    },
-    { label: 'services', href: '#services' },
-    { label: 'FAQ',      href: '#faq'      },
+    { label: 'Início',    href: '#hero'     },
+    { label: 'Obras',     href: '#projects' },
+    { label: 'Expertise', href: '#services' },
+    { label: 'Perfil',    href: '#about'    },
+    { label: 'Dúvidas',   href: '#faq'      },
   ];
 
   return (
     <footer
       ref={footerRef}
       id="site-footer"
-      className="relative bg-white text-black w-full flex flex-col overflow-hidden z-20 pt-8"
+      className="relative bg-paper text-petrol-base w-full flex flex-col overflow-hidden z-20 pt-16 md:pt-24 border-t border-black/10"
     >
       {/* Grid superior */}
       <div
@@ -87,30 +98,35 @@ const Footer: React.FC = () => {
         className="px-6 md:px-12 lg:px-16 w-full max-w-[1920px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-4 mb-16"
         style={{ opacity: 0 }}
       >
-
-        {/* Left: Social & Contact */}
-        <div className="flex flex-col gap-2 text-xs md:text-sm font-sans tracking-tight">
-          <div className="flex gap-4">
+        {/* Left: Social & Contact com Magnetic */}
+        <div className="flex flex-col gap-3 text-xs md:text-sm font-sans tracking-tight">
+          <div className="flex items-center gap-4">
             <span className="w-24 opacity-60">social media:</span>
             <div className="flex gap-4">
               {CONTACT_INFO.socials.map((social, idx) => (
-                <a
-                  key={idx}
-                  href={social.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:opacity-40 transition-opacity"
-                >
-                  {social.name}
-                </a>
+                <Magnetic key={idx} strength={0.25}>
+                  <a
+                    href={social.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:opacity-40 transition-opacity inline-block"
+                  >
+                    {social.name}
+                  </a>
+                </Magnetic>
               ))}
             </div>
           </div>
-          <div className="flex gap-4">
+          <div className="flex items-center gap-4">
             <span className="w-24 opacity-60">say hello:</span>
-            <a href={`mailto:${CONTACT_INFO.email}`} className="hover:opacity-40 transition-opacity">
-              {CONTACT_INFO.email}
-            </a>
+            <Magnetic strength={0.2}>
+              <a
+                href={`mailto:${CONTACT_INFO.email}`}
+                className="hover:opacity-40 transition-opacity inline-block"
+              >
+                {CONTACT_INFO.email}
+              </a>
+            </Magnetic>
           </div>
         </div>
 
@@ -137,7 +153,10 @@ const Footer: React.FC = () => {
               <FlipLink
                 key={link.href}
                 href={link.href}
-                onClick={(e) => { e.preventDefault(); transitionTo(link.href); }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  transitionTo(link.href);
+                }}
                 className="text-xs md:text-sm text-black hover:text-black/40"
               >
                 {link.label}
@@ -145,7 +164,6 @@ const Footer: React.FC = () => {
             ))}
           </div>
         </div>
-
       </div>
 
       {/* Nome gigante com parallax inverso */}
@@ -160,7 +178,6 @@ const Footer: React.FC = () => {
           <span>© {year} Victor Cardoso | Design & Engenharia</span>
         </div>
       </div>
-
     </footer>
   );
 };

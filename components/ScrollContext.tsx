@@ -1,61 +1,48 @@
-
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import Lenis from 'lenis';
+import gsap from 'gsap';
+import ScrollTrigger from 'gsap/ScrollTrigger';
 
-/**
- * Contexto para expor a instância do Lenis globalmente.
- * Permite que outros componentes controlem o scroll (ex: pausar em modais, scroll to anchor).
- */
+gsap.registerPlugin(ScrollTrigger);
+
 const ScrollContext = createContext<Lenis | null>(null);
 
-/**
- * Hook para acessar a instância do Lenis.
- * @returns {Lenis | null} A instância atual do Lenis ou null se não inicializado.
- */
 export const useLenis = () => useContext(ScrollContext);
-
-// Exportado como useScroll para compatibilidade, mas prefira useLenis para clareza.
 export const useScroll = () => useContext(ScrollContext);
 
-/**
- * Provider que envolve a aplicação para gerenciar o "Smooth Scroll".
- * Utiliza a biblioteca Lenis para interceptar o scroll nativo e aplicar física de inércia.
- */
 export const ScrollProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [lenis, setLenis] = useState<Lenis | null>(null);
 
   useEffect(() => {
-    // Configuração "Heavy Luxury / Cinematic"
-    // O objetivo é criar uma sensação de massa e inércia ("peso"), similar a rolar uma página de revista premium.
     const lenisInstance = new Lenis({
-      duration: 1.5, // Duração da inércia (em segundos). Valores mais altos = parada mais lenta.
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Exponential Out: Arrancada rápida, desaceleração suave.
+      duration: 1.5, // Inércia longa: sensação de "massa" de revista impressa
+      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       gestureOrientation: 'vertical',
-      smoothWheel: true, // Habilita suavização para roda do mouse
-      wheelMultiplier: 0.9, // Reduz a sensibilidade para aumentar a sensação de peso
-      touchMultiplier: 1.5, // Aumenta sensibilidade no touch para não ficar "arrastado" demais
+      smoothWheel: true,
+      wheelMultiplier: 0.9, // Leve resistência na roda do mouse = sensação de peso tátil
+      touchMultiplier: 1.5, // Mais responsivo no touch para não parecer arrastado no mobile
     });
 
     setLenis(lenisInstance);
 
-    let rafId: number;
+    lenisInstance.on('scroll', ScrollTrigger.update);
 
-    /**
-     * Loop de Animação (Request Animation Frame).
-     * O Lenis precisa ser atualizado a cada frame do navegador para calcular a nova posição.
-     * @param time Timestamp atual fornecido pelo requestAnimationFrame
-     */
-    function raf(time: number) {
-      lenisInstance.raf(time);
-      rafId = requestAnimationFrame(raf);
-    }
+    const update = (time: number) => {
+      lenisInstance.raf(time * 1000);
+    };
 
-    rafId = requestAnimationFrame(raf);
+    gsap.ticker.add(update);
+    gsap.ticker.lagSmoothing(0);
 
-    // Cleanup: Remove o loop e destrói a instância ao desmontar
+    const refreshTimer = setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 100);
+
     return () => {
-      cancelAnimationFrame(rafId);
+      clearTimeout(refreshTimer);
+      gsap.ticker.remove(update);
+      lenisInstance.off('scroll', ScrollTrigger.update);
       lenisInstance.destroy();
     };
   }, []);

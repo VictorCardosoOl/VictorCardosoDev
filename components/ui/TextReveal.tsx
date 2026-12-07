@@ -1,68 +1,113 @@
 
-import React, { useRef } from 'react';
-import { motion, useInView } from 'motion/react';
+import React, { useRef, useEffect } from 'react';
+import gsap from 'gsap';
+import ScrollTrigger from 'gsap/ScrollTrigger';
 
-const MotionDiv = motion.div as any;
-const MotionSpan = motion.span as any;
+gsap.registerPlugin(ScrollTrigger);
 
-interface TextRevealProps {
-  children: string;
+export interface TextSegment {
+  text: string;
   className?: string;
-  delay?: number; // in ms
 }
 
-export const TextReveal: React.FC<TextRevealProps> = ({ children, className = "", delay = 0 }) => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-10%" });
+interface ScrollTextRevealProps {
+  children?: string;
+  segments?: TextSegment[];
+  className?: string;
+  as?: 'h1' | 'h2' | 'h3' | 'p' | 'div' | 'span';
+  style?: React.CSSProperties;
+  initialOpacity?: number;
+  start?: string;
+  end?: string;
+  scrub?: boolean | number;
+}
 
-  // Split text into words
-  const words = children.split(" ");
+export const ScrollTextReveal: React.FC<ScrollTextRevealProps> = ({
+  children,
+  segments,
+  className = '',
+  as: Component = 'div',
+  style,
+  initialOpacity = 0.16,
+  start = 'top 88%',
+  end = 'bottom 52%',
+  scrub = true,
+}) => {
+  const containerRef = useRef<HTMLElement>(null);
 
-  const container = {
-    hidden: { opacity: 0 },
-    visible: (i = 1) => ({
-      opacity: 1,
-      transition: { staggerChildren: 0.12, delayChildren: delay / 1000 }
-    })
-  };
+  const normalizedSegments: TextSegment[] =
+    segments && segments.length > 0
+      ? segments
+      : children
+      ? [{ text: children }]
+      : [];
 
-  const child = {
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        damping: 12,
-        stiffness: 100,
-      }
-    },
-    hidden: {
-      opacity: 0,
-      y: 40, // Start lower for the reveal up effect
-      transition: {
-        type: "spring",
-        damping: 12,
-        stiffness: 100,
-      }
-    }
-  };
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const words = el.querySelectorAll<HTMLSpanElement>('.scroll-reveal-word');
+    if (!words.length) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        words,
+        { opacity: initialOpacity },
+        {
+          opacity: 1,
+          ease: 'none',
+          stagger: 0.08,
+          scrollTrigger: {
+            trigger: el,
+            start,
+            end,
+            scrub,
+          },
+        }
+      );
+    }, el);
+
+    return () => ctx.revert();
+  }, [initialOpacity, start, end, scrub]);
+
+  let wordCounter = 0;
 
   return (
-    <MotionDiv
-      ref={ref}
-      style={{ display: "flex", flexWrap: "wrap" }}
-      variants={container}
-      initial="hidden"
-      animate={isInView ? "visible" : "hidden"}
-      className={`${className} pb-2`} // Added pb-2 to prevent clipping of descenders
+    <Component
+      ref={containerRef as any}
+      className={className}
+      style={style}
     >
-      {words.map((word, index) => (
-        <span key={index} className="overflow-hidden inline-block mr-[0.25em] -mb-2 pb-2">
-          <MotionSpan variants={child} className="inline-block">
-            {word}
-          </MotionSpan>
-        </span>
-      ))}
-    </MotionDiv>
+      {normalizedSegments.map((seg, segIdx) => {
+        const words = seg.text.trim().split(/\s+/).filter(Boolean);
+        return (
+          <React.Fragment key={segIdx}>
+            {words.map((word, wIdx) => {
+              const currentKey = `${segIdx}-${wIdx}-${wordCounter++}`;
+              const isLastWordInLastSeg =
+                segIdx === normalizedSegments.length - 1 &&
+                wIdx === words.length - 1;
+
+              return (
+                <React.Fragment key={currentKey}>
+                  <span
+                    className={`scroll-reveal-word ${seg.className || ''}`}
+                    style={{ opacity: initialOpacity }}
+                  >
+                    {word}
+                  </span>
+                  {!isLastWordInLastSeg && ' '}
+                </React.Fragment>
+              );
+            })}
+          </React.Fragment>
+        );
+      })}
+    </Component>
   );
 };
+
+export const TextReveal = ScrollTextReveal;
+export default ScrollTextReveal;
+
+

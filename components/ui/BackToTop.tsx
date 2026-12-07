@@ -9,16 +9,11 @@ const BackToTop: React.FC = () => {
   const [isVisible, setIsVisible] = useState(false);
   const lenis = useLenis();
 
-  // Monitora o scroll para mostrar/esconder o botão
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    // Mostrar apenas no Footer (final da página)
-    const totalHeight = document.documentElement.scrollHeight;
-    const windowHeight = window.innerHeight;
-    if (latest + windowHeight >= totalHeight - 150) {
-      setIsVisible(true);
-    } else {
-      setIsVisible(false);
-    }
+  useMotionValueEvent(scrollY, 'change', (latest) => {
+    if (typeof window === 'undefined') return;
+    const shouldShow =
+      latest + window.innerHeight >= document.documentElement.scrollHeight - 150;
+    setIsVisible((prev) => (prev !== shouldShow ? shouldShow : prev));
   });
 
   const scrollToTop = () => {
@@ -36,25 +31,21 @@ const BackToTop: React.FC = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 20 }}
-          transition={{ duration: 0.3 }}
-          className="fixed bottom-8 right-24 z-40 hidden md:block" // right-24 para não sobrepor o WhatsApp
+          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed bottom-8 right-24 z-40 hidden md:block"
         >
           <Magnetic strength={0.3}>
             <button
               onClick={scrollToTop}
-              className="flex items-center justify-center w-12 h-12 rounded-full border border-petrol-base/10 bg-paper/80 backdrop-blur-sm text-petrol-base hover:bg-petrol-base hover:text-white transition-all shadow-sm hover:shadow-lg group"
+              className="flex items-center justify-center w-12 h-12 rounded-full border border-petrol-base/15 bg-paper/90 backdrop-blur-md text-petrol-base hover:bg-petrol-base hover:text-white transition-all duration-300 hover:-translate-y-0.5 active:scale-95 shadow-sm hover:shadow-lg group"
               aria-label="Voltar ao topo"
             >
-              <ArrowUp size={16} className="group-hover:-translate-y-1 transition-transform duration-300" />
+              <ArrowUp
+                size={16}
+                className="group-hover:-translate-y-1 transition-transform duration-300"
+              />
             </button>
           </Magnetic>
-          
-          {/* Label Vertical Opcional */}
-          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity">
-             <span className="text-[9px] font-mono uppercase tracking-widest text-petrol-base/40 whitespace-nowrap -rotate-90 origin-bottom translate-y-8">
-               Topo
-             </span>
-          </div>
         </motion.div>
       )}
     </AnimatePresence>

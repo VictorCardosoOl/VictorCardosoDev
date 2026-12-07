@@ -1,14 +1,12 @@
 import React, { useRef, useEffect, useCallback } from 'react';
 import { SERVICES } from '../constants';
+import { ScrollTextReveal } from './ui/TextReveal';
+import { ArchiveLine } from './ui/ArchiveLine';
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-/**
- * Hook que mantém uma referência mutável estável para uma função,
- * evitando dependências desnecessárias em useEffects.
- */
 function useStableCallback<T extends (...args: any[]) => any>(fn: T): T {
   const ref = useRef(fn);
   ref.current = fn;
@@ -16,46 +14,32 @@ function useStableCallback<T extends (...args: any[]) => any>(fn: T): T {
 }
 
 const Services: React.FC = () => {
-  const openIndexRef   = useRef<number | null>(null); // sem state — evita re-render
+  const openIndexRef   = useRef<number | null>(null);
   const containerRef   = useRef<HTMLElement>(null);
-  const headingRef     = useRef<HTMLDivElement>(null);
-  // Refs para os painéis expansíveis de cada item
   const panelRefs      = useRef<(HTMLDivElement | null)[]>([]);
   const badgeRefs      = useRef<(HTMLDivElement | null)[]>([]);
   const iconRefs       = useRef<(SVGSVGElement | null)[]>([]);
   const titleRefs      = useRef<(HTMLHeadingElement | null)[]>([]);
 
-  // ── Entrada da seção com ScrollTrigger ─────────────────────────
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      // Cabeçalho
-      gsap.fromTo(headingRef.current,
-        { y: 50, opacity: 0 },
-        {
-          y: 0, opacity: 1,
-          duration: 1,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: 'top 80%',
-            once: true,
-          },
-        }
-      );
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
 
-      // Linhas do acordeão — stagger editorial
+    const ctx = gsap.context(() => {
       const rows = containerRef.current?.querySelectorAll('.svc-row');
       if (rows) {
-        gsap.fromTo(rows,
-          { y: 28, opacity: 0 },
+        gsap.fromTo(
+          rows,
+          { y: 24, opacity: 0 },
           {
-            y: 0, opacity: 1,
-            duration: 0.7,
+            y: 0,
+            opacity: 1,
+            duration: 0.75,
             stagger: 0.07,
-            ease: 'power2.out',
+            ease: 'power3.out',
             scrollTrigger: {
               trigger: containerRef.current,
-              start: 'top 75%',
+              start: 'top 78%',
               once: true,
             },
           }
@@ -66,7 +50,6 @@ const Services: React.FC = () => {
     return () => ctx.revert();
   }, []);
 
-  // ── Toggle de acordeão via GSAP (sem maxHeight CSS) ────────────
   const toggle = useStableCallback((idx: number) => {
     const panel  = panelRefs.current[idx];
     const badges = badgeRefs.current[idx];
@@ -76,12 +59,13 @@ const Services: React.FC = () => {
 
     const isOpen = openIndexRef.current === idx;
 
-    // Fechar o item anterior (se houver)
+    // Fecha o painel anterior se houver outro aberto (0.45s, power3.in)
     if (openIndexRef.current !== null && openIndexRef.current !== idx) {
-      const prevIdx   = openIndexRef.current;
-      const prevPanel = panelRefs.current[prevIdx];
-      const prevIcon  = iconRefs.current[prevIdx];
-      const prevTitle = titleRefs.current[prevIdx];
+      const prevIdx    = openIndexRef.current;
+      const prevPanel  = panelRefs.current[prevIdx];
+      const prevIcon   = iconRefs.current[prevIdx];
+      const prevTitle  = titleRefs.current[prevIdx];
+      const prevBadges = badgeRefs.current[prevIdx];
 
       if (prevPanel) {
         gsap.to(prevPanel, {
@@ -92,12 +76,12 @@ const Services: React.FC = () => {
           onComplete: () => gsap.set(prevPanel, { display: 'none' }),
         });
       }
-      if (prevIcon)  gsap.to(prevIcon,  { rotation: 0, duration: 0.3, ease: 'power2.out' });
-      if (prevTitle) gsap.to(prevTitle, { color: 'rgba(17,17,17,0.7)', duration: 0.3 });
+      if (prevIcon)   gsap.to(prevIcon,   { rotation: 0, duration: 0.35, ease: 'power2.out' });
+      if (prevTitle)  gsap.to(prevTitle,  { color: 'rgba(0,0,0,0.75)', duration: 0.3 });
+      if (prevBadges) gsap.to(prevBadges, { opacity: 1, duration: 0.25 });
     }
 
     if (isOpen) {
-      // Fechar atual
       gsap.to(panel, {
         height: 0,
         opacity: 0,
@@ -105,30 +89,40 @@ const Services: React.FC = () => {
         ease: 'power3.in',
         onComplete: () => gsap.set(panel, { display: 'none' }),
       });
-      if (icon)  gsap.to(icon,  { rotation: 0, duration: 0.35, ease: 'power2.out' });
-      if (title) gsap.to(title, { color: 'rgba(17,17,17,0.7)', duration: 0.3 });
-      if (badges) gsap.to(badges, { opacity: 1, duration: 0.3 });
+      if (icon)   gsap.to(icon,   { rotation: 0, duration: 0.35, ease: 'power2.out' });
+      if (title)  gsap.to(title,  { color: 'rgba(0,0,0,0.75)', duration: 0.3 });
+      if (badges) gsap.to(badges, { opacity: 1, duration: 0.25 });
       openIndexRef.current = null;
     } else {
-      // Abrir novo
+      // Mede a altura real (offsetHeight) e anima 0 -> autoH em 0.5s power3.out
       gsap.set(panel, { display: 'block', height: 'auto', opacity: 1 });
       const autoH = panel.offsetHeight;
-      gsap.fromTo(panel,
+      gsap.fromTo(
+        panel,
         { height: 0, opacity: 0 },
         { height: autoH, opacity: 1, duration: 0.5, ease: 'power3.out' }
       );
 
-      // Animar os badges de tech de dentro do painel com stagger
-      const techBadges = panel.querySelectorAll('.tech-badge');
-      if (techBadges.length) {
-        gsap.fromTo(techBadges,
+      // Cascata dos itens internos (opacity: 0, y: 10, scale: 0.92 -> 1, stagger: 0.04, delay: 0.2)
+      const techItems = panel.querySelectorAll('.tech-item');
+      if (techItems.length) {
+        gsap.fromTo(
+          techItems,
           { opacity: 0, y: 10, scale: 0.92 },
-          { opacity: 1, y: 0, scale: 1, duration: 0.4, stagger: 0.04, delay: 0.2, ease: 'power2.out' }
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.4,
+            stagger: 0.04,
+            delay: 0.2,
+            ease: 'power2.out',
+          }
         );
       }
 
       if (icon)   gsap.to(icon,   { rotation: 45, duration: 0.35, ease: 'power2.out' });
-      if (title)  gsap.to(title,  { color: '#111', duration: 0.3 });
+      if (title)  gsap.to(title,  { color: '#000000', duration: 0.3 });
       if (badges) gsap.to(badges, { opacity: 0, duration: 0.2 });
       openIndexRef.current = idx;
     }
@@ -138,109 +132,109 @@ const Services: React.FC = () => {
     <section
       id="services"
       ref={containerRef}
-      className="w-full bg-white pt-24 pb-12 md:pt-32 md:pb-16 border-t border-black/8"
+      className="w-full bg-paper py-24 md:py-32 border-t border-black/10"
     >
       <div className="max-w-[1920px] mx-auto px-6 md:px-12 lg:px-16">
+        <ArchiveLine index="02" label="Expertise & Capacidades" className="mb-8" />
 
-        {/* ── Cabeçalho ─────────────────────────────────────────── */}
-        <div ref={headingRef} className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-16 md:mb-20" style={{ opacity: 0 }}>
-          <div>
-            <p className="text-[11px] font-inter font-medium tracking-[0.25em] uppercase text-black/40 mb-3">
-              02 — Expertise
-            </p>
-            <h2
-              className="font-clash font-semibold text-[#111] tracking-tight uppercase leading-[0.88]"
-              style={{ fontSize: 'clamp(2.5rem, 5vw, 72px)' }}
-            >
-              O que<br />ofereço
-            </h2>
+        {/* ── Cabeçalho Editorial com Scroll Text Reveal ────────── */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-16 md:mb-24">
+          <div className="lg:col-span-8">
+            <ScrollTextReveal
+              as="h2"
+              className="text-petrol-base tracking-[-0.03em] leading-[1.02]"
+              style={{ fontSize: 'clamp(2.25rem, 4.2vw, 4.5rem)' }}
+              segments={[
+                { text: 'O que eu ofereço.', className: 'font-clash font-semibold' },
+                {
+                  text: 'Da descoberta estratégica à entrega de sistemas maduros.',
+                  className: 'font-serif font-normal text-[1.06em]',
+                },
+              ]}
+            />
           </div>
-          <p className="text-sm md:text-[15px] text-black/50 font-inter leading-relaxed max-w-sm md:text-right">
-            Da descoberta à entrega de um sistema maduro — arquiteturas incríveis por meio de código de primeira classe.
-          </p>
+          <ScrollTextReveal
+            as="p"
+            className="lg:col-span-4 text-sm text-black/75 font-sans leading-relaxed lg:text-right"
+          >
+            Arquiteturas escaláveis, integração sistêmica e engenharia de software voltada a resultados operacionais reais.
+          </ScrollTextReveal>
         </div>
 
-        {/* ── Acordeão ──────────────────────────────────────────── */}
+        {/* ── Acordeão Editorial (Zero Re-render) ───────────────── */}
         <div className="border-t border-black/10">
           {SERVICES.map((service, idx) => (
             <div key={idx} className="svc-row border-b border-black/10">
-
-              {/* Linha clicável */}
               <button
                 onClick={() => toggle(idx)}
-                aria-expanded={openIndexRef.current === idx}
-                className="w-full py-7 md:py-8 flex items-center gap-6 md:gap-10 text-left group focus:outline-none"
+                className="w-full py-7 md:py-9 flex items-center gap-6 md:gap-12 text-left group focus:outline-none hover:bg-black/[0.015] px-2 -mx-2 transition-colors duration-300"
               >
-                {/* Índice */}
-                <span className="font-inter text-[11px] tracking-widest text-black/30 w-6 shrink-0 select-none">
+                {/* Índice tabular */}
+                <span className="font-mono text-xs text-black/40 w-7 shrink-0 select-none tabular-nums">
                   {(idx + 1).toString().padStart(2, '0')}
                 </span>
 
                 {/* Título */}
                 <h3
-                  ref={el => { titleRefs.current[idx] = el; }}
-                  className="flex-1 font-clash font-semibold tracking-tight transition-colors duration-300 text-[#111]/70 group-hover:text-[#111]"
-                  style={{ fontSize: 'clamp(1.25rem, 2.5vw, 2rem)' }}
+                  ref={(el) => { titleRefs.current[idx] = el; }}
+                  className="flex-1 font-clash font-semibold tracking-tight transition-all duration-300 text-black/75 group-hover:text-black group-hover:translate-x-1"
+                  style={{ fontSize: 'clamp(1.35rem, 2.4vw, 2.15rem)' }}
                 >
                   {service.title}
                 </h3>
 
-                {/* Tags — desaparecem ao abrir via GSAP */}
+                {/* Metadados sem pílulas (Zero-Pill Discipline) */}
                 <div
-                  ref={el => { badgeRefs.current[idx] = el; }}
-                  className="hidden lg:flex gap-2"
+                  ref={(el) => { badgeRefs.current[idx] = el; }}
+                  className="hidden lg:flex items-center gap-2 text-xs font-sans text-black/45"
                 >
-                  {service.tags?.slice(0, 2).map((tag, i) => (
-                    <span
-                      key={i}
-                      className="px-3 py-1 rounded-full border border-black/12 text-[11px] font-inter font-medium text-black/40 tracking-wide"
-                    >
-                      {tag}
-                    </span>
+                  {service.tags?.map((tag, i) => (
+                    <React.Fragment key={i}>
+                      {i > 0 && <span aria-hidden="true">·</span>}
+                      <span>{tag}</span>
+                    </React.Fragment>
                   ))}
                 </div>
 
-                {/* Ícone + que rotaciona para × via GSAP */}
+                {/* Ícone + que rotaciona 45deg para × via GSAP */}
                 <span
-                  className="shrink-0 w-8 h-8 flex items-center justify-center rounded-full border border-black/15 text-black/50 group-hover:border-black/40 group-hover:text-black transition-colors duration-300"
+                  className="shrink-0 w-9 h-9 flex items-center justify-center rounded-[4px] bg-black/[0.04] text-black/60 group-hover:bg-black group-hover:text-white transition-colors duration-300"
                   aria-hidden
                 >
                   <svg
-                    ref={el => { iconRefs.current[idx] = el; }}
+                    ref={(el) => { iconRefs.current[idx] = el; }}
                     width="12"
                     height="12"
                     viewBox="0 0 12 12"
                     fill="none"
                   >
-                    <line x1="6" y1="0" x2="6" y2="12" stroke="currentColor" strokeWidth="1.2" />
-                    <line x1="0" y1="6" x2="12" y2="6" stroke="currentColor" strokeWidth="1.2" />
+                    <line x1="6" y1="0" x2="6" y2="12" stroke="currentColor" strokeWidth="1.3" />
+                    <line x1="0" y1="6" x2="12" y2="6" stroke="currentColor" strokeWidth="1.3" />
                   </svg>
                 </span>
               </button>
 
-              {/* Painel expandível — altura controlada por GSAP, não por CSS maxHeight */}
+              {/* Painel expandível */}
               <div
-                ref={el => { panelRefs.current[idx] = el; }}
+                ref={(el) => { panelRefs.current[idx] = el; }}
                 className="overflow-hidden"
                 style={{ height: 0, display: 'none', opacity: 0 }}
               >
-                <div className="pl-0 md:pl-16 pb-10 pt-1 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16">
-                  <p className="text-[15px] text-[#444] font-inter leading-relaxed">
+                <div className="pl-0 md:pl-[76px] pb-10 pt-2 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12">
+                  <p className="md:col-span-7 text-sm md:text-[15px] text-black/75 font-sans leading-relaxed max-w-[65ch]">
                     {service.description}
                   </p>
 
                   {service.techStack && service.techStack.length > 0 && (
-                    <div>
-                      <p className="text-[10px] font-inter font-semibold tracking-[0.2em] uppercase text-black/30 mb-4">
-                        Ferramentas & Tecnologias
+                    <div className="md:col-span-5 border-t md:border-t-0 md:border-l border-black/10 pt-4 md:pt-0 md:pl-8">
+                      <p className="text-xs font-sans font-semibold text-black/45 mb-3">
+                        Stack & Ferramentas
                       </p>
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs font-mono text-black/75">
                         {service.techStack.map((tech, i) => (
-                          <span
-                            key={i}
-                            className="tech-badge px-3 py-1.5 rounded-full bg-[#f4f4f4] text-[12px] font-inter font-medium text-[#555] tracking-wide"
-                          >
-                            {tech}
+                          <span key={i} className="tech-item inline-flex items-center gap-2.5">
+                            {i > 0 && <span className="text-black/30" aria-hidden="true">·</span>}
+                            <span>{tech}</span>
                           </span>
                         ))}
                       </div>
@@ -248,7 +242,6 @@ const Services: React.FC = () => {
                   )}
                 </div>
               </div>
-
             </div>
           ))}
         </div>

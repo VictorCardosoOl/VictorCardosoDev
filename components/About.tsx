@@ -1,7 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Reveal } from './ui/Reveal';
+import { ScrollTextReveal } from './ui/TextReveal';
+import { ArchiveLine } from './ui/ArchiveLine';
+import { Magnetic } from './ui/Magnetic';
 import ContentModal from './ui/ContentModal';
 import { ResumeContent } from './ResumeContent';
+import { ArrowUpRight } from 'lucide-react';
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
 
@@ -15,16 +19,16 @@ const About: React.FC = () => {
   const img2Ref    = useRef<HTMLImageElement>(null);
   const img3Ref    = useRef<HTMLImageElement>(null);
 
-  // ── Parallax multi-camada nas imagens ──────────────────────────
-  // Cada imagem tem uma velocidade diferente de paralaxe, criando profundidade.
-  // Só ativa em telas >= md (768px) para preservar performance no mobile.
   useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
     const mm = gsap.matchMedia();
 
     mm.add('(min-width: 768px)', () => {
       const ctx = gsap.context(() => {
-        // Img 1 — move mais devagar (fundo)
-        gsap.fromTo(img1Ref.current,
+        gsap.fromTo(
+          img1Ref.current,
           { yPercent: -8 },
           {
             yPercent: 8,
@@ -38,8 +42,8 @@ const About: React.FC = () => {
           }
         );
 
-        // Img 2 — velocidade intermediária
-        gsap.fromTo(img2Ref.current,
+        gsap.fromTo(
+          img2Ref.current,
           { yPercent: -12 },
           {
             yPercent: 12,
@@ -53,8 +57,8 @@ const About: React.FC = () => {
           }
         );
 
-        // Img 3 — mais rápida (frente)
-        gsap.fromTo(img3Ref.current,
+        gsap.fromTo(
+          img3Ref.current,
           { yPercent: -6 },
           {
             yPercent: 14,
@@ -79,86 +83,157 @@ const About: React.FC = () => {
     <section
       ref={sectionRef}
       id="about"
-      className="bg-white pt-12 pb-16 md:pt-16 md:pb-20 flex flex-col justify-center relative z-10"
+      className="bg-paper py-24 md:py-32 border-t border-black/10 flex flex-col justify-center relative z-10"
     >
       <div className="w-full max-w-[1920px] mx-auto px-6 md:px-12 lg:px-16 relative z-10">
+        <ArchiveLine index="03" label="Perfil & Trajetória" className="mb-8" />
 
-        {/* Top Section: Text */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-24 md:mb-32">
-          {/* Left empty space */}
-          <div className="hidden md:block md:col-span-6 lg:col-span-7" />
-
-          {/* Right text block */}
-          <div className="md:col-span-6 lg:col-span-5 flex flex-col justify-center">
-            {/* Título com clipPath (cortina) para efeito editorial */}
-            <Reveal variant="clip">
-              <h2 className="text-4xl md:text-5xl lg:text-6xl font-serif font-light text-[#111] leading-[1.05] tracking-tighter mb-8 uppercase">
-                EU SOU VICTOR<br />
-                CARDOSO, E EU<br />
-                <span className="text-[#999]">CONSTRUO</span><br />
-                SISTEMAS.
-              </h2>
-            </Reveal>
-            <Reveal delay={120}>
-              <p className="text-sm md:text-base text-[#333] font-sans font-medium leading-relaxed max-w-sm">
-                Especialista em Engenharia de Software.<br />
-                Transformo problemas complexos em<br />
-                soluções escaláveis e arte em código.
-              </p>
-            </Reveal>
-          </div>
-        </div>
-
-        {/* Bottom Section: Images (parallax) */}
-        <div className="relative">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-10">
-
-            {/* Imagem 1 — parallax lento */}
-            <Reveal delay={200}>
-              <div className="aspect-[3/4] overflow-hidden bg-gray-100">
-                <img
-                  ref={img1Ref}
-                  src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&q=80&w=800"
-                  alt="Industrial"
-                  className="w-full h-[115%] object-cover grayscale will-change-transform"
-                />
-              </div>
-            </Reveal>
-
-            {/* Imagem 2 — foto do Victor + modal CV */}
-            <Reveal delay={300}>
-              <div
-                className="aspect-[3/4] overflow-hidden bg-gray-100 cursor-pointer group relative"
-                onClick={() => setIsResumeOpen(true)}
-              >
-                <img
-                  ref={img2Ref}
-                  src="https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&q=80&w=800"
-                  alt="Victor Cardoso"
-                  className="w-full h-[125%] object-cover grayscale will-change-transform"
-                />
-                {/* Overlay hover com entrada suave */}
-                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/35 transition-all duration-500 ease-out flex items-center justify-center">
-                  <span className="text-white font-mono text-xs tracking-widest uppercase border border-white/0 group-hover:border-white px-6 py-3 backdrop-blur-sm opacity-0 group-hover:opacity-100 translate-y-3 group-hover:translate-y-0 transition-all duration-500 ease-out">
-                    Ver Currículo
-                  </span>
+        {/* Top Editorial Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 mb-20 md:mb-28 items-start">
+          {/* Left Column: Kicker, Credentials & Resume CTA */}
+          <div className="lg:col-span-5 flex flex-col justify-between gap-8">
+            <Reveal width="100%">
+              <div className="space-y-4 border-t border-black/10 pt-6 text-xs font-sans text-black/70">
+                <div className="flex justify-between items-baseline gap-4">
+                  <span className="text-black/45">Atuação Atual</span>
+                  <span className="font-semibold text-black text-right">Supervisor de Operações · Wise System</span>
+                </div>
+                <div className="flex justify-between items-baseline gap-4 border-t border-black/10 pt-4">
+                  <span className="text-black/45">Formação</span>
+                  <span className="font-semibold text-black text-right">Ciência da Computação · Anhembi Morumbi</span>
+                </div>
+                <div className="flex justify-between items-baseline gap-4 border-t border-black/10 pt-4">
+                  <span className="text-black/45">Base</span>
+                  <span className="font-mono text-black text-right">São Paulo, SP — Brasil</span>
                 </div>
               </div>
             </Reveal>
 
-            {/* Imagem 3 — parallax rápido */}
-            <Reveal delay={400}>
-              <div className="aspect-[3/4] overflow-hidden bg-gray-100">
+            <Reveal delay={100}>
+              <Magnetic strength={0.25}>
+                <button
+                  onClick={() => setIsResumeOpen(true)}
+                  className="group inline-flex items-center gap-2 bg-petrol-accent hover:bg-[#d8d8d8] text-petrol-base font-sans font-semibold text-xs md:text-[13px] tracking-[-0.01em] px-5 py-3 rounded-[4px] transition-all duration-300 hover:-translate-y-0.5 active:scale-95 whitespace-nowrap w-fit"
+                >
+                  Ver Currículo Completo{' '}
+                  <ArrowUpRight
+                    size={14}
+                    className="group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-transform duration-300"
+                  />
+                </button>
+              </Magnetic>
+            </Reveal>
+          </div>
+
+          {/* Right Column: Dual-Font Editorial Statement with Scroll Scrub Reveal */}
+          <div className="lg:col-span-7 flex flex-col justify-center">
+            <ScrollTextReveal
+              as="h2"
+              start="top 85%"
+              end="bottom 45%"
+              initialOpacity={0.15}
+              className="text-petrol-base tracking-[-0.03em] leading-[1.05] mb-8"
+              style={{ fontSize: 'clamp(2.1rem, 3.8vw, 4rem)' }}
+              segments={[
+                { text: 'Eu sou Victor Cardoso.', className: 'font-clash font-semibold' },
+                {
+                  text: 'Construo sistemas resilientes, lidero operações técnicas e transformo complexidade corporativa em código limpo.',
+                  className: 'font-serif font-normal text-[1.06em]',
+                },
+              ]}
+            />
+            <ScrollTextReveal
+              as="p"
+              start="top 88%"
+              end="bottom 55%"
+              initialOpacity={0.18}
+              className="text-sm md:text-[15px] text-black/80 font-sans leading-relaxed max-w-[62ch]"
+            >
+              Com trajetória na interseção entre engenharia de software, análise de sistemas e liderança operacional, traduzo regras de negócio críticas em arquiteturas estáveis e interfaces que respeitam o tempo do usuário.
+            </ScrollTextReveal>
+          </div>
+        </div>
+
+        {/* Bottom Section: Editorial Parallax Triptych */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-10">
+
+          {/* Imagem 1 */}
+          <Reveal delay={150} width="100%">
+            <div className="flex flex-col gap-3">
+              <div className="aspect-[3/4] overflow-hidden bg-[#F5F5F5]">
+                <img
+                  ref={img1Ref}
+                  src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&q=80&w=800"
+                  alt="Estrutura e Engenharia"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-[115%] object-cover grayscale will-change-transform"
+                />
+              </div>
+              <div className="flex justify-between items-center text-xs font-sans text-black/50">
+                <span className="font-mono tabular-nums">01</span>
+                <span>Estrutura & Rigor Técnico</span>
+              </div>
+            </div>
+          </Reveal>
+
+          {/* Imagem 2 — foto do Victor + modal CV */}
+          <Reveal delay={250} width="100%">
+            <div className="flex flex-col gap-3">
+              <div
+                className="aspect-[3/4] overflow-hidden bg-[#F5F5F5] cursor-pointer group relative"
+                onClick={() => setIsResumeOpen(true)}
+              >
+                <img
+                  ref={img2Ref}
+                  src="/profile.jpg"
+                  alt="Victor Cardoso"
+                  className="w-full h-[120%] object-cover grayscale will-change-transform"
+                />
+                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors duration-500 flex items-center justify-center">
+                  <span className="text-white font-sans font-semibold text-xs px-5 py-3 rounded-[4px] bg-black/75 backdrop-blur-md opacity-0 group-hover:opacity-100 translate-y-4 group-hover:translate-y-0 transition-all duration-500 inline-flex items-center gap-1.5">
+                    Abrir Currículo{' '}
+                    <ArrowUpRight
+                      size={14}
+                      className="group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-transform duration-300"
+                    />
+                  </span>
+                </div>
+              </div>
+              <div className="flex justify-between items-center text-xs font-sans text-black/50">
+                <span className="font-mono tabular-nums">02</span>
+                <button
+                  onClick={() => setIsResumeOpen(true)}
+                  className="group text-black font-semibold hover:opacity-50 transition-opacity inline-flex items-center gap-1"
+                >
+                  Trajetória Profissional{' '}
+                  <ArrowUpRight
+                    size={12}
+                    className="group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-transform duration-300"
+                  />
+                </button>
+              </div>
+            </div>
+          </Reveal>
+
+          {/* Imagem 3 */}
+          <Reveal delay={350} width="100%">
+            <div className="flex flex-col gap-3">
+              <div className="aspect-[3/4] overflow-hidden bg-[#F5F5F5]">
                 <img
                   ref={img3Ref}
                   src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&q=80&w=800"
-                  alt="Nature"
+                  alt="Escala e Horizonte"
+                  referrerPolicy="no-referrer"
                   className="w-full h-[120%] object-cover grayscale will-change-transform"
                 />
               </div>
-            </Reveal>
+              <div className="flex justify-between items-center text-xs font-sans text-black/50">
+                <span className="font-mono tabular-nums">03</span>
+                <span>Visão Sistêmica & Escala</span>
+              </div>
+            </div>
+          </Reveal>
 
-          </div>
         </div>
       </div>
 

@@ -24,10 +24,11 @@ import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'motion/
 // Lazy Loaded Components
 const Services = lazy(() => import('./components/Services'));
 const Process  = lazy(() => import('./components/Process'));
-const Projects = lazy(() => import('./components/Projects'));
+// const Projects = lazy(() => import('./components/Projects'));
+const ProjectsEditorial = lazy(() => import('./components/ProjectsEditorial'));
 const Lab      = lazy(() => import('./components/Lab'));
-const About    = lazy(() => import('./components/About'));
-const FAQ      = lazy(() => import('./components/FAQ'));
+const About      = lazy(() => import('./components/About'));
+const FAQ        = lazy(() => import('./components/FAQ'));
 const Contact  = lazy(() => import('./components/Contact'));
 const Footer   = lazy(() => import('./components/Footer'));
 const Reviews  = lazy(() => import('./components/Reviews'));
@@ -212,11 +213,8 @@ const App: React.FC = () => {
   const { scrollY } = useScroll();
 
   useMotionValueEvent(scrollY, "change", (latest) => {
-    if (latest > 500) {
-      setShowWhatsapp(true);
-    } else {
-      setShowWhatsapp(false);
-    }
+    const shouldShow = latest > 500;
+    setShowWhatsapp((prev) => (prev !== shouldShow ? shouldShow : prev));
   });
 
   const handlePreloaderComplete = () => {
@@ -235,7 +233,7 @@ const App: React.FC = () => {
     <GamificationProvider>
       <ScrollProvider>
         <PageTransitionProvider>
-          <div className="flex flex-col min-h-screen relative overflow-x-hidden bg-[#FFFFFF] selection:bg-[#000000] selection:text-white">
+          <div className="flex flex-col min-h-screen relative bg-[#FFFFFF] selection:bg-[#000000] selection:text-white">
             
             {/* Preloader Phase */}
             {loading && <Preloader onComplete={handlePreloaderComplete} />}
@@ -257,10 +255,11 @@ const App: React.FC = () => {
 
               {/* Lazy Loaded Sections wrapped in Suspense */}
               <Suspense fallback={<div className="min-h-[50vh] flex items-center justify-center text-xs font-mono text-[#000000]/30">Carregando módulos...</div>}>
-                <Projects />
+                {/* <Projects /> */}
+                <ProjectsEditorial />
                 <Services />
                 {/* <Reviews /> */}
-                <About />    
+                <About />
                 <Process />
                 <Lab />
                 <FAQ />
@@ -306,7 +305,7 @@ const App: React.FC = () => {
                   >
                     <Magnetic strength={0.3}>
                       <a 
-                        href="https://wa.me/5511999999999" 
+                        href="https://wa.me/5511977440146" 
                         target="_blank" 
                         rel="noopener noreferrer"
                         className="flex items-center justify-center w-14 h-14 bg-[#000000] text-white rounded-full shadow-xl hover:shadow-2xl transition-all hover:scale-110 border border-white/10"

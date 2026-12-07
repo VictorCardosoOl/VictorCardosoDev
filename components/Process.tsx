@@ -1,10 +1,13 @@
 import React from 'react';
 import { PROCESS_STEPS } from '../constants';
 import { Reveal } from './ui/Reveal';
+import { ScrollTextReveal } from './ui/TextReveal';
+import { ArchiveLine } from './ui/ArchiveLine';
 
 interface ProcessStep {
   id: string;
   title: string;
+  subtitle?: string;
   description: string;
 }
 
@@ -12,30 +15,62 @@ const Process: React.FC = () => {
   if (!PROCESS_STEPS || PROCESS_STEPS.length === 0) return null;
 
   return (
-    <section id="process" className="py-12 md:py-16 bg-white text-[#111] relative overflow-hidden z-10 min-h-[50vh] flex flex-col justify-center">
-      <div className="max-w-[1920px] mx-auto px-6 lg:px-12 md:px-16">
-        <div className="mb-12 md:mb-16 max-w-2xl">
-           <Reveal>
-              <h2 className="text-4xl md:text-5xl lg:text-7xl font-serif font-light text-[#111] leading-[0.9] tracking-tighter uppercase mt-4">
-                 COMO EU <br/>
-                 <span className="text-[#999] italic lowercase">construo</span>
-              </h2>
-           </Reveal>
+    <section
+      id="process"
+      className="py-24 md:py-32 bg-paper text-petrol-base border-t border-black/10 relative overflow-hidden z-10"
+    >
+      <div className="max-w-[1920px] mx-auto px-6 md:px-12 lg:px-16">
+        <ArchiveLine index="04" label="Método & Execução" className="mb-8" />
+
+        {/* Cabeçalho */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-16 md:mb-24">
+          <div className="lg:col-span-8">
+            <ScrollTextReveal
+              as="h2"
+              className="text-petrol-base tracking-[-0.03em] leading-[1.02]"
+              style={{ fontSize: 'clamp(2.25rem, 4.2vw, 4.5rem)' }}
+              segments={[
+                { text: 'Como eu construo.', className: 'font-clash font-semibold' },
+                {
+                  text: 'Rigor analítico em quatro etapas bem definidas.',
+                  className: 'font-serif font-normal text-[1.06em]',
+                },
+              ]}
+            />
+          </div>
+          <div className="lg:col-span-4 lg:text-right">
+            <ScrollTextReveal
+              as="p"
+              className="text-sm text-black/75 font-sans leading-relaxed"
+            >
+              Cada decisão arquitetural parte do entendimento profundo da regra de negócio até a sustentação em produção.
+            </ScrollTextReveal>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-16">
+        {/* 4-Column Architectural Process Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12">
           {PROCESS_STEPS.map((step: ProcessStep, index: number) => (
-            <Reveal key={step.id} delay={index * 150}>
-              <div className="flex flex-col h-full border-t border-[#000000]/10 pt-8 mt-8 lg:mt-0 lg:border-t-0 lg:pt-0">
-                 <span className="text-[5rem] md:text-[6rem] lg:text-[7.5rem] font-serif italic text-[#000000]/10 leading-none mb-8 md:mb-12 block select-none tracking-tighter">
-                   {step.id}
-                 </span>
-                 <h3 className="text-xl md:text-2xl font-serif text-[#111] mb-4 tracking-tight">
-                   {step.title}
-                 </h3>
-                 <p className="text-sm text-[#333] leading-relaxed font-sans max-w-sm">
-                   {step.description}
-                 </p>
+            <Reveal key={step.id} delay={index * 100} width="100%">
+              <div className="group flex flex-col h-full border-t border-black/15 pt-6 hover:border-black transition-colors duration-500">
+                <div className="flex items-center justify-between text-xs font-mono text-black/45 mb-8 tabular-nums">
+                  <span>Etapa {step.id}</span>
+                  <span>0{index + 1} / 04</span>
+                </div>
+
+                <h3 className="text-2xl md:text-3xl font-clash font-semibold text-black mb-4 tracking-tight transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1">
+                  {step.title}
+                </h3>
+
+                <ScrollTextReveal
+                  as="p"
+                  start="top 90%"
+                  end="bottom 60%"
+                  initialOpacity={0.2}
+                  className="text-sm text-black/80 leading-relaxed font-sans mt-auto"
+                >
+                  {step.description}
+                </ScrollTextReveal>
               </div>
             </Reveal>
           ))}
