@@ -1,13 +1,14 @@
 import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
+import NotFound from './components/NotFound';
 import GrainBackground from './components/GrainBackground';
 import Gamification from './components/Gamification';
 import ScrollProgress from './components/ui/ScrollProgress';
 import BackToTop from './components/ui/BackToTop';
 import { ScrollProvider } from './components/ScrollContext';
 import { GamificationProvider } from './components/GamificationContext'; 
-import { PageTransitionProvider } from './components/ui/PageTransition';
+import { PageTransitionProvider, usePageTransition } from './components/ui/PageTransition';
 import { MessageCircle } from 'lucide-react';
 import Magnetic from './components/ui/Magnetic';
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'motion/react';
@@ -27,7 +28,7 @@ const Process  = lazy(() => import('./components/Process'));
 // const Projects = lazy(() => import('./components/Projects'));
 const ProjectsEditorial = lazy(() => import('./components/ProjectsEditorial'));
 const Lab      = lazy(() => import('./components/Lab'));
-const About      = lazy(() => import('./components/About'));
+const AboutEditorialOverlap = lazy(() => import('./components/AboutEditorialOverlap'));
 const FAQ        = lazy(() => import('./components/FAQ'));
 const Contact  = lazy(() => import('./components/Contact'));
 const Footer   = lazy(() => import('./components/Footer'));
@@ -200,11 +201,48 @@ const Preloader = ({ onComplete }: { onComplete: () => void }) => {
   );
 };
 
+const MainRoutes: React.FC = () => {
+  const { isNotFound } = usePageTransition();
+
+  if (isNotFound) {
+    return (
+      <main className="relative z-10 bg-[#FFFFFF]">
+        <NotFound />
+      </main>
+    );
+  }
+
+  return (
+    <main className="relative z-10 bg-[#FFFFFF]">
+      {/* Eager Loaded Hero for LCP */}
+      <Hero />
+
+      {/* Lazy Loaded Sections wrapped in Suspense */}
+      <Suspense fallback={<div className="min-h-[50vh] flex items-center justify-center text-xs font-mono text-[#000000]/30">Carregando módulos...</div>}>
+        {/* <Projects /> */}
+        <ProjectsEditorial />
+        <Services />
+        {/* <Reviews /> */}
+        <AboutEditorialOverlap />
+        <Process />
+        <Lab />
+        <FAQ />
+        {/* <Contact /> */}
+      </Suspense>
+    </main>
+  );
+};
+
 const App: React.FC = () => {
-  // Inicialização do Loading com verificação de sessionStorage
+  // Inicialização do Loading com verificação de sessionStorage (não exibe preloader se cair direto em rota 404)
   const [loading, setLoading] = useState(() => {
     if (typeof window !== 'undefined') {
-       return !sessionStorage.getItem('hasSeenIntro');
+      const is404 =
+        window.location.pathname !== '/' &&
+        window.location.pathname !== '/index.html' &&
+        window.location.pathname !== '';
+      if (is404) return false;
+      return !sessionStorage.getItem('hasSeenIntro');
     }
     return true;
   });
@@ -247,25 +285,8 @@ const App: React.FC = () => {
             {/* Navigation (Always Visible) */}
             <Navbar />
             
-            {/* Main Content */}
-            <main className="relative z-10 bg-[#FFFFFF]">
-              
-              {/* Eager Loaded Hero for LCP */}
-              <Hero />
-
-              {/* Lazy Loaded Sections wrapped in Suspense */}
-              <Suspense fallback={<div className="min-h-[50vh] flex items-center justify-center text-xs font-mono text-[#000000]/30">Carregando módulos...</div>}>
-                {/* <Projects /> */}
-                <ProjectsEditorial />
-                <Services />
-                {/* <Reviews /> */}
-                <About />
-                <Process />
-                <Lab />
-                <FAQ />
-                {/* <Contact /> */}
-              </Suspense>
-            </main>
+            {/* Main Content / Catch-All 404 Router */}
+            <MainRoutes />
             
             {/* Footer */}
             <Suspense fallback={null}>
@@ -279,7 +300,7 @@ const App: React.FC = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 20 }}
-                  className="fixed bottom-8 right-8 z-40 flex items-center gap-4 pointer-events-none"
+                  className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] sm:bottom-[max(2rem,env(safe-area-inset-bottom))] right-5 sm:right-8 z-40 flex items-center gap-4 pointer-events-none"
                 >
                   
                   {/* Tooltip */}

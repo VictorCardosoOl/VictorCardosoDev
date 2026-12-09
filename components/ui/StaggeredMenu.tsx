@@ -92,22 +92,21 @@ const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
                     Instead of fixed padding-top (which cuts content on small screens), 
                     we use safe flex spacing.
                 */}
-                <div className="flex flex-col h-full w-full px-8 md:px-16 pt-24 pb-8 md:pb-12 overflow-y-auto custom-scrollbar relative">
+                <div className="flex flex-col h-full w-full px-6 sm:px-10 md:px-16 pt-24 pb-[max(2rem,env(safe-area-inset-bottom))] md:pb-12 overflow-y-auto custom-scrollbar relative">
                    
                    {/* Background Detail */}
                    <div className="absolute top-0 left-0 w-full h-full pointer-events-none opacity-[0.03] bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
 
                    {/* 1. Main Navigation Links (Centered vertically) */}
-                   <div className="flex-1 flex flex-col justify-center min-h-[400px]">
+                   <div className="flex-1 flex flex-col justify-center min-h-[340px]">
                        <ul className="flex flex-col gap-2 md:gap-4 lg:gap-6 counter-reset-list" style={{ counterReset: 'smItem' }}>
                           {items.map((item, i) => (
                              <li key={i} className="overflow-hidden relative group">
                                  <MotionA 
                                    href={item.link}
                                    onClick={(e: any) => { e.preventDefault(); handleLinkClick(item.link); }}
-                                   className={`block relative font-clash font-medium leading-[0.9] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] no-underline select-none group-hover:pl-8 md:group-hover:pl-12 ${activeSection === item.link.replace('#', '') ? 'text-white' : 'text-white/30 hover:text-white'}`}
-                                   // Responsive Giant Fonts: Clamped to avoid cutoff on short screens
-                                   style={{ fontSize: 'clamp(2rem, 6vh, 4.5rem)' }}
+                                   className={`block relative font-clash font-medium leading-[0.95] py-1.5 min-h-[44px] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] no-underline select-none group-hover:pl-8 md:group-hover:pl-12 ${activeSection === item.link.replace('#', '') ? 'text-white' : 'text-white/30 hover:text-white'}`}
+                                   style={{ fontSize: 'clamp(1.85rem, 5.8vh, 4.25rem)' }}
                                    initial={{ y: "100%", opacity: 0 }}
                                    animate={{ y: "0%", opacity: 1 }}
                                    transition={{ delay: 0.3 + (i * 0.08), duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
@@ -128,28 +127,24 @@ const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
                       initial={{ opacity: 0, y: 30 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.7, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                      className="mt-12 border-t border-white/5 pt-10 shrink-0 relative z-10"
+                      className="mt-10 border-t border-white/5 pt-8 shrink-0 relative z-10"
                    >
-                      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-10">
-                          <div className="space-y-6">
+                      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
+                          <div className="space-y-4">
                             <span className="text-[9px] font-mono uppercase tracking-[0.4em] text-white/30 block">Conexão</span>
-                            <div className="flex flex-wrap gap-x-10 gap-y-4">
+                            <div className="flex flex-wrap gap-x-6 gap-y-2">
                                 {socialItems.map((social, i) => (
                                     <a 
                                         key={i} 
                                         href={social.link} 
                                         target="_blank" 
                                         rel="noopener noreferrer" 
-                                        className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/50 hover:text-white transition-all duration-500 border-b border-transparent hover:border-white/30 pb-1"
+                                        className="inline-flex items-center min-h-[44px] font-mono text-[10px] uppercase tracking-[0.2em] text-white/50 hover:text-white transition-all duration-500 border-b border-transparent hover:border-white/30"
                                     >
                                     {social.label}
                                     </a>
                                 ))}
                             </div>
-                          </div>
-
-                          <div className="text-right hidden md:block">
-                             {/* Footer copyright removido */}
                           </div>
                       </div>
                   </MotionDiv>

@@ -132,18 +132,18 @@ const Services: React.FC = () => {
     <section
       id="services"
       ref={containerRef}
-      className="w-full bg-paper py-24 md:py-32 border-t border-black/10"
+      className="w-full bg-paper py-20 md:py-32 2xl:py-40 3xl:py-48 border-t border-black/10"
     >
-      <div className="max-w-[1920px] mx-auto px-6 md:px-12 lg:px-16">
-        <ArchiveLine index="02" label="Expertise & Capacidades" className="mb-8" />
+      <div className="max-w-[1920px] 3xl:max-w-[2100px] 4xl:max-w-[2400px] mx-auto px-5 sm:px-8 md:px-12 lg:px-16 2xl:px-20 3xl:px-28">
+        <ArchiveLine index="02" label="Expertise & Capacidades" className="mb-8 2xl:mb-12" />
 
         {/* ── Cabeçalho Editorial com Scroll Text Reveal ────────── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-16 md:mb-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-14 md:mb-24 2xl:mb-28">
           <div className="lg:col-span-8">
             <ScrollTextReveal
               as="h2"
               className="text-petrol-base tracking-[-0.03em] leading-[1.02]"
-              style={{ fontSize: 'clamp(2.25rem, 4.2vw, 4.5rem)' }}
+              style={{ fontSize: 'clamp(1.95rem, 4.2vw, 4.75rem)' }}
               segments={[
                 { text: 'O que eu ofereço.', className: 'font-clash font-semibold' },
                 {
@@ -155,7 +155,7 @@ const Services: React.FC = () => {
           </div>
           <ScrollTextReveal
             as="p"
-            className="lg:col-span-4 text-sm text-black/75 font-sans leading-relaxed lg:text-right"
+            className="lg:col-span-4 text-sm 2xl:text-[15px] text-black/75 font-sans leading-relaxed lg:text-right max-w-[46ch] lg:ml-auto"
           >
             Arquiteturas escaláveis, integração sistêmica e engenharia de software voltada a resultados operacionais reais.
           </ScrollTextReveal>
@@ -167,7 +167,7 @@ const Services: React.FC = () => {
             <div key={idx} className="svc-row border-b border-black/10">
               <button
                 onClick={() => toggle(idx)}
-                className="w-full py-7 md:py-9 flex items-center gap-6 md:gap-12 text-left group focus:outline-none hover:bg-black/[0.015] px-2 -mx-2 transition-colors duration-300"
+                className="w-full py-6 md:py-9 2xl:py-11 min-h-[60px] flex items-center gap-4 sm:gap-6 md:gap-12 text-left group focus:outline-none hover:bg-black/[0.015] px-2 -mx-2 transition-colors duration-300"
               >
                 {/* Índice tabular */}
                 <span className="font-mono text-xs text-black/40 w-7 shrink-0 select-none tabular-nums">
@@ -177,8 +177,8 @@ const Services: React.FC = () => {
                 {/* Título */}
                 <h3
                   ref={(el) => { titleRefs.current[idx] = el; }}
-                  className="flex-1 font-clash font-semibold tracking-tight transition-all duration-300 text-black/75 group-hover:text-black group-hover:translate-x-1"
-                  style={{ fontSize: 'clamp(1.35rem, 2.4vw, 2.15rem)' }}
+                  className="flex-1 font-clash font-semibold tracking-tight transition-all duration-300 text-black/75 group-hover:text-black group-hover:translate-x-1 min-w-0"
+                  style={{ fontSize: 'clamp(1.2rem, 2.4vw, 2.35rem)' }}
                 >
                   {service.title}
                 </h3>
@@ -196,9 +196,9 @@ const Services: React.FC = () => {
                   ))}
                 </div>
 
-                {/* Ícone + que rotaciona 45deg para × via GSAP */}
+                {/* Ícone + que rotaciona 45deg para × via GSAP (Touch target 44x44px) */}
                 <span
-                  className="shrink-0 w-9 h-9 flex items-center justify-center rounded-[4px] bg-black/[0.04] text-black/60 group-hover:bg-black group-hover:text-white transition-colors duration-300"
+                  className="shrink-0 w-11 h-11 flex items-center justify-center rounded-[4px] bg-black/[0.04] text-black/60 group-hover:bg-black group-hover:text-white transition-colors duration-300"
                   aria-hidden
                 >
                   <svg
@@ -220,8 +220,8 @@ const Services: React.FC = () => {
                 className="overflow-hidden"
                 style={{ height: 0, display: 'none', opacity: 0 }}
               >
-                <div className="pl-0 md:pl-[76px] pb-10 pt-2 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12">
-                  <p className="md:col-span-7 text-sm md:text-[15px] text-black/75 font-sans leading-relaxed max-w-[65ch]">
+                <div className="pl-0 sm:pl-11 md:pl-[76px] pb-10 pt-2 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12">
+                  <p className="md:col-span-7 text-sm md:text-[15px] 2xl:text-base text-black/75 font-sans leading-relaxed max-w-[65ch]">
                     {service.description}
                   </p>
 

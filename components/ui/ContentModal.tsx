@@ -148,12 +148,14 @@ const ContentModal: React.FC<ContentModalProps> = ({
             style={{ willChange: "transform", transform: "translate3d(0,0,0)" }} 
           >
             {/* Header Flutuante */}
-            <div className="absolute top-0 left-0 w-full z-50 px-6 py-6 md:px-12 md:py-8 flex items-start justify-end pointer-events-none">
+            <div className="absolute top-0 left-0 w-full z-50 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-5 md:px-12 md:py-8 flex items-start justify-end pointer-events-none">
                <div className="pointer-events-auto">
                 <Magnetic strength={0.3}>
                     <button 
+                    type="button"
+                    aria-label="Fechar modal"
                     onClick={onClose}
-                    className={`w-12 h-12 rounded-full backdrop-blur-md flex items-center justify-center transition-all duration-300 shadow-lg group ${
+                    className={`w-12 h-12 min-w-[44px] min-h-[44px] rounded-full backdrop-blur-md flex items-center justify-center transition-all duration-300 shadow-lg group ${
                       theme === 'light' 
                         ? 'bg-[#000000] border border-[#000000] text-white hover:bg-[#111111] hover:border-[#111111]' 
                         : 'bg-white/10 border border-white/20 text-white hover:bg-white hover:text-[#000000]'
@@ -170,7 +172,7 @@ const ContentModal: React.FC<ContentModalProps> = ({
               className="flex-grow h-full w-full overflow-y-auto relative bg-[#FFFFFF] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
               data-lenis-prevent 
             >
-               <div ref={modalContentRef} className="will-change-transform">
+               <div ref={modalContentRef} className="will-change-transform pb-[env(safe-area-inset-bottom)]">
                    {children}
                </div>
             </div>

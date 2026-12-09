@@ -90,26 +90,26 @@ const Footer: React.FC = () => {
     <footer
       ref={footerRef}
       id="site-footer"
-      className="relative bg-paper text-petrol-base w-full flex flex-col overflow-hidden z-20 pt-16 md:pt-24 border-t border-black/10"
+      className="relative bg-paper text-petrol-base w-full flex flex-col overflow-hidden z-20 pt-16 md:pt-24 2xl:pt-32 border-t border-black/10"
     >
       {/* Grid superior */}
       <div
         ref={topGridRef}
-        className="px-6 md:px-12 lg:px-16 w-full max-w-[1920px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-4 mb-16"
+        className="px-5 sm:px-8 md:px-12 lg:px-16 2xl:px-20 3xl:px-28 w-full max-w-[1920px] 3xl:max-w-[2100px] 4xl:max-w-[2400px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-10 sm:gap-12 md:gap-6 mb-14 md:mb-16"
         style={{ opacity: 0 }}
       >
         {/* Left: Social & Contact com Magnetic */}
-        <div className="flex flex-col gap-3 text-xs md:text-sm font-sans tracking-tight">
-          <div className="flex items-center gap-4">
-            <span className="w-24 opacity-60">social media:</span>
-            <div className="flex gap-4">
+        <div className="flex flex-col gap-2 text-xs md:text-sm font-sans tracking-tight">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="w-24 opacity-60 shrink-0">social media:</span>
+            <div className="flex flex-wrap gap-3 sm:gap-4">
               {CONTACT_INFO.socials.map((social, idx) => (
                 <Magnetic key={idx} strength={0.25}>
                   <a
                     href={social.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:opacity-40 transition-opacity inline-block"
+                    className="min-h-[44px] inline-flex items-center hover:opacity-40 transition-opacity"
                   >
                     {social.name}
                   </a>
@@ -117,12 +117,12 @@ const Footer: React.FC = () => {
               ))}
             </div>
           </div>
-          <div className="flex items-center gap-4">
-            <span className="w-24 opacity-60">say hello:</span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="w-24 opacity-60 shrink-0">say hello:</span>
             <Magnetic strength={0.2}>
               <a
                 href={`mailto:${CONTACT_INFO.email}`}
-                className="hover:opacity-40 transition-opacity inline-block"
+                className="min-h-[44px] inline-flex items-center hover:opacity-40 transition-opacity break-all"
               >
                 {CONTACT_INFO.email}
               </a>
@@ -131,7 +131,7 @@ const Footer: React.FC = () => {
         </div>
 
         {/* Center: Endereços */}
-        <div className="flex flex-col md:flex-row items-center md:items-start text-center md:text-left text-xs md:text-sm gap-8 md:gap-16">
+        <div className="flex flex-col sm:flex-row items-start text-left text-xs md:text-sm gap-8 md:gap-14 2xl:gap-20">
           <div className="flex flex-col gap-1">
             <span className="block font-bold uppercase tracking-widest opacity-40 mb-2 text-[9px]">O Estúdio</span>
             <span className="font-serif text-base font-medium">Estúdio Formosa</span>
@@ -148,19 +148,20 @@ const Footer: React.FC = () => {
 
         {/* Right: Navigation com FlipLink */}
         <div className="flex justify-start md:justify-end text-xs md:text-sm font-sans tracking-tight">
-          <div className="flex gap-4 md:gap-6 flex-wrap md:justify-end">
+          <div className="flex gap-4 md:gap-6 flex-wrap md:justify-end items-center">
             {navLinks.map((link) => (
-              <FlipLink
-                key={link.href}
-                href={link.href}
-                onClick={(e) => {
-                  e.preventDefault();
-                  transitionTo(link.href);
-                }}
-                className="text-xs md:text-sm text-black hover:text-black/40"
-              >
-                {link.label}
-              </FlipLink>
+              <div key={link.href} className="min-h-[44px] inline-flex items-center">
+                <FlipLink
+                  href={link.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    transitionTo(link.href);
+                  }}
+                  className="text-xs md:text-sm text-black hover:text-black/40"
+                >
+                  {link.label}
+                </FlipLink>
+              </div>
             ))}
           </div>
         </div>
@@ -170,11 +171,11 @@ const Footer: React.FC = () => {
       <div className="relative w-full flex flex-col justify-center items-center overflow-hidden mt-auto">
         <h1
           ref={victorRef}
-          className="text-[28vw] leading-[0.8] font-serif font-light text-black tracking-tight select-none will-change-transform"
+          className="text-[27vw] sm:text-[28vw] leading-[0.8] font-serif font-light text-black tracking-tight select-none will-change-transform"
         >
           Victor
         </h1>
-        <div className="w-full flex justify-center text-center py-8 opacity-60 text-[10px] font-sans">
+        <div className="w-full flex justify-center text-center pt-8 pb-[max(2rem,env(safe-area-inset-bottom))] px-5 opacity-60 text-[10px] font-sans">
           <span>© {year} Victor Cardoso | Design & Engenharia</span>
         </div>
       </div>

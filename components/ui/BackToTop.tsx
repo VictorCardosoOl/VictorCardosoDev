@@ -32,7 +32,7 @@ const BackToTop: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 20 }}
           transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed bottom-8 right-24 z-40 hidden md:block"
+          className="fixed bottom-[max(2rem,env(safe-area-inset-bottom))] right-24 z-40 hidden md:block"
         >
           <Magnetic strength={0.3}>
             <button

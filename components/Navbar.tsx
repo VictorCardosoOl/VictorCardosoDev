@@ -104,27 +104,28 @@ const Navbar: React.FC = () => {
         animate={getCurrentVariant()}
         variants={navVariants}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed top-0 left-0 w-full z-[9995] px-6 py-4 md:px-12 md:py-6 flex justify-between items-center"
+        className="fixed top-0 left-0 right-0 w-full max-w-[2560px] mx-auto z-[9995] px-5 sm:px-8 md:px-12 2xl:px-20 3xl:px-28 py-4 md:py-6 flex justify-between items-center"
       >
-        {/* Logo - Elegant & Minimal */}
+        {/* Logo - Elegant & Minimal (44x44px touch target) */}
         <a 
           href="#hero" 
           onClick={(e) => { e.preventDefault(); handleNavClick('#hero'); }}
-          className={`text-xl font-clash font-semibold tracking-tight relative z-[9999] transition-colors duration-500 ${isMenuOpen ? 'text-[#FFFFFF]' : 'text-petrol-base'}`}
+          className={`inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-xl font-clash font-semibold tracking-tight relative z-[9999] transition-colors duration-500 ${isMenuOpen ? 'text-[#FFFFFF]' : 'text-petrol-base'}`}
         >
             V<span className="text-petrol-electric">.</span>
         </a>
 
-        {/* Hamburger Trigger - Refined Pill Shape */}
+        {/* Hamburger Trigger - Refined Pill Shape (min-h 44px touch target) */}
         <button 
           onClick={() => setIsMenuOpen(!isMenuOpen)}
-          className={`relative z-[9999] group flex items-center gap-4 pl-6 pr-3 py-2.5 rounded-full border transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] backdrop-blur-xl ${
+          aria-label={isMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+          className={`relative z-[9999] group flex items-center gap-3 sm:gap-4 pl-4 sm:pl-6 pr-2.5 py-2 min-h-[44px] min-w-[44px] rounded-full border transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] backdrop-blur-xl ${
              isMenuOpen 
              ? 'bg-white/5 border-white/10 text-white hover:bg-white/10' 
              : 'bg-black/5 border-black/5 text-black hover:bg-black hover:text-white hover:border-black'
           }`}
         >
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] hidden md:inline-block opacity-60 group-hover:opacity-100 transition-opacity">
+          <span className="text-[10px] font-mono uppercase tracking-[0.2em] hidden sm:inline-block opacity-60 group-hover:opacity-100 transition-opacity">
              {isMenuOpen ? 'Fechar' : 'Menu'}
           </span>
           <div className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-500 ${

@@ -53,18 +53,18 @@ const Lab: React.FC = () => {
   return (
     <section
       id="lab"
-      className="py-24 md:py-32 relative z-20 overflow-hidden bg-paper border-t border-black/10"
+      className="py-20 md:py-32 2xl:py-40 3xl:py-48 relative z-20 overflow-hidden bg-paper border-t border-black/10"
     >
-      <div className="w-full max-w-[1920px] mx-auto px-6 md:px-12 lg:px-16">
+      <div className="w-full max-w-[1920px] 3xl:max-w-[2100px] 4xl:max-w-[2400px] mx-auto px-5 sm:px-8 md:px-12 lg:px-16 2xl:px-20 3xl:px-28">
         <ArchiveLine index="05" label="Laboratório & Experimentos" className="mb-8" />
 
         {/* Cabeçalho Editorial */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-16 md:mb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-end mb-12 sm:mb-16 md:mb-20 2xl:mb-24">
           <div className="lg:col-span-8">
             <ScrollTextReveal
               as="h2"
-              className="text-petrol-base tracking-[-0.03em] leading-[1.02]"
-              style={{ fontSize: 'clamp(2.25rem, 4.2vw, 4.5rem)' }}
+              className="text-petrol-base tracking-[-0.03em] leading-[1.04]"
+              style={{ fontSize: 'clamp(1.85rem, 4.2vw, 4.75rem)' }}
               segments={[
                 { text: 'Pesquisa visual.', className: 'font-clash font-semibold' },
                 {
@@ -74,10 +74,10 @@ const Lab: React.FC = () => {
               ]}
             />
           </div>
-          <div className="lg:col-span-4 lg:text-right">
+          <div className="lg:col-span-4 lg:text-right flex lg:justify-end">
             <ScrollTextReveal
               as="p"
-              className="text-sm text-black/75 font-sans leading-relaxed"
+              className="text-sm 2xl:text-base text-black/75 font-sans leading-relaxed max-w-[44ch]"
             >
               Ambiente dedicado a testar limites de renderização no navegador, física de interface e microinterações.
             </ScrollTextReveal>
@@ -85,11 +85,11 @@ const Lab: React.FC = () => {
         </div>
 
         {/* Bento Grid de Experimentos com Overlays Escalonados + Tilt 3D (§6.3, §6.4, §6.5) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 md:gap-8 2xl:gap-10">
           {EXPERIMENTS.map((exp, index) => (
             <div
               key={exp.id}
-              className={`group flex flex-col gap-3 ${exp.colSpan || 'md:col-span-1'}`}
+              className={`group flex flex-col gap-3 min-w-0 ${exp.colSpan || 'md:col-span-1'}`}
             >
               <Reveal delay={index * 70} width="100%">
                 <Tilt strength={8} glare className="w-full">
@@ -97,7 +97,7 @@ const Lab: React.FC = () => {
                     href={exp.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block w-full h-[300px] md:h-[360px] relative overflow-hidden bg-[#F5F5F5] border border-black/10 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:shadow-[0_20px_40px_-12px_rgba(0,0,0,0.1)]"
+                    className="block w-full h-[260px] sm:h-[320px] md:h-[380px] 2xl:h-[440px] relative overflow-hidden bg-[#F5F5F5] border border-black/10 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:shadow-[0_20px_40px_-12px_rgba(0,0,0,0.1)]"
                   >
                     {/* Zoom lento e controlado (scale 1.05 em 0.7s) */}
                     <img

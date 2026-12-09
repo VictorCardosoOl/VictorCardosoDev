@@ -239,22 +239,22 @@ const ProjectsEditorial: React.FC = () => {
     <section
       ref={containerRef}
       id="projects"
-      className="w-full bg-paper text-petrol-base px-6 md:px-10 lg:px-12 py-24 md:py-36 border-b border-black/10 relative z-10"
+      className="w-full bg-paper text-petrol-base px-5 sm:px-8 md:px-10 lg:px-12 2xl:px-20 3xl:px-28 py-20 md:py-32 2xl:py-40 3xl:py-48 border-b border-black/10 relative z-10"
     >
-      <div className="max-w-[1440px] mx-auto">
+      <div className="max-w-[1920px] 3xl:max-w-[2100px] 4xl:max-w-[2400px] mx-auto">
         <ArchiveLine
           index="01"
           label="Obras Selecionadas · Swiss Editorial Broken Grid"
-          className="mb-10"
+          className="mb-10 2xl:mb-14"
         />
 
         {/* Cabeçalho Minimalista */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-end mb-20 md:mb-28">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-end mb-16 md:mb-28 2xl:mb-32">
           <div className="md:col-span-7">
             <ScrollTextReveal
               as="h2"
               className="text-petrol-base tracking-[-0.03em] leading-[1.04]"
-              style={{ fontSize: 'clamp(2rem, 3.6vw, 3.75rem)' }}
+              style={{ fontSize: 'clamp(1.85rem, 3.6vw, 4.1rem)' }}
               segments={[
                 {
                   text: 'Selected Works.',
@@ -268,7 +268,7 @@ const ProjectsEditorial: React.FC = () => {
             />
           </div>
           <div className="md:col-span-5 md:text-right">
-            <p className="text-xs md:text-sm font-sans text-black/60 leading-relaxed max-w-sm md:ml-auto">
+            <p className="text-xs md:text-sm 2xl:text-[15px] font-sans text-black/60 leading-relaxed max-w-[42ch] md:ml-auto">
               Selecione qualquer obra para explorar a arquitetura técnica, desafios e galeria interativa do projeto.
             </p>
           </div>
@@ -276,9 +276,9 @@ const ProjectsEditorial: React.FC = () => {
 
         {/* =================================================================
             GRID EDITORIAL ASSIMÉTRICO DE 12 COLUNAS (Ritmo em Zigue-Zague PDA)
-            gap-x-6 | gap-y-24 | md:gap-y-28 | lg:gap-y-40
+            Mobile-First: 1 coluna com gap-y-16 -> Desktop: 12 colunas com gap-y-40/48
            ================================================================= */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-x-6 gap-y-24 md:gap-y-28 lg:gap-y-40">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-x-6 2xl:gap-x-10 gap-y-16 sm:gap-y-24 md:gap-y-28 lg:gap-y-40 3xl:gap-y-48">
           {EDITORIAL_PROJECTS.map((project, index) => (
             <article
               key={index}
@@ -298,16 +298,16 @@ const ProjectsEditorial: React.FC = () => {
 
                 {/* Sutil feedback no hover indicando abertura do modal */}
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition-colors duration-500 pointer-events-none" />
-                <div className="absolute bottom-3.5 right-3.5 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 bg-paper/95 backdrop-blur-sm text-petrol-base px-3 py-1.5 text-[10px] font-mono uppercase tracking-[0.12em] flex items-center gap-1.5">
+                <div className="absolute bottom-3.5 right-3.5 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 bg-paper/95 backdrop-blur-sm text-petrol-base px-3.5 py-2 text-[10px] font-mono uppercase tracking-[0.12em] flex items-center gap-1.5">
                   <span>Estudo de Caso</span>
                   <ArrowUpRight size={12} />
                 </div>
               </div>
 
               {/* Legenda e Tag (Anatomia exata PDA: mt-3.5, Título + Cidade à esquerda, Pílula discreta à direita) */}
-              <div className="mt-3.5 flex items-start justify-between gap-4">
-                <div className="leading-[1.2]">
-                  <h3 className="text-lg md:text-[20px] font-sans font-normal tracking-tight text-petrol-base group-hover:opacity-70 transition-opacity">
+              <div className="mt-3.5 flex items-start justify-between gap-4 min-h-[44px]">
+                <div className="leading-[1.2] min-w-0">
+                  <h3 className="text-lg md:text-[20px] 2xl:text-[22px] font-sans font-normal tracking-tight text-petrol-base group-hover:opacity-70 transition-opacity truncate">
                     {project.title}
                   </h3>
                   <p className="text-sm md:text-base font-sans font-normal text-petrol-base/75 mt-0.5">
